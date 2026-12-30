@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test('réglages : modification et persistance après rechargement', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?ancien');
   await page.getByRole('button', { name: /^Réglages/ }).click();
   await page.getByRole('combobox', { name: 'Notation des notes' }).selectOption('anglo-saxonne');
   await page.getByRole('radio', { name: '±30 cents' }).check();
@@ -17,7 +17,6 @@ test('réglages : modification et persistance après rechargement', async ({ pag
   // La notation s'applique aux autres écrans.
   await page.getByRole('button', { name: 'Retour' }).click();
   await page.getByRole('button', { name: /^Mode 1/ }).click();
-  await page.getByRole('button', { name: 'Notes qui tombent' }).click();
   await page.getByRole('button', { name: 'Commencer aux cordes à vide' }).click();
   await expect(page.locator('.consigne')).toHaveText(/^[A-G]#? · à vide$/, { timeout: 5000 });
 });
@@ -26,10 +25,9 @@ test('progression : export JSON, réinitialisation puis import', async ({ page }
   await page.addInitScript(() => {
     Math.random = () => 0;
   });
-  await page.goto('/');
+  await page.goto('/?ancien');
   // Une réponse juste au mode 1 (niveau 1, question E).
   await page.getByRole('button', { name: /^Mode 1/ }).click();
-  await page.getByRole('button', { name: 'Notes qui tombent' }).click();
   await page.getByRole('button', { name: 'Commencer aux cordes à vide' }).click();
   await expect(page.locator('.consigne')).toHaveText('Mi (E) · à vide', { timeout: 5000 });
   await page.getByRole('button', { name: 'Corde 6, à vide', exact: true }).click();
@@ -37,7 +35,6 @@ test('progression : export JSON, réinitialisation puis import', async ({ page }
   // Arrêt depuis l'écran de pause (pas de bouton « Arrêter » pendant le jeu).
   await page.getByRole('button', { name: 'Pause' }).click();
   await page.getByRole('dialog', { name: 'Pause' }).getByRole('button', { name: 'Arrêter' }).click();
-  await page.getByRole('button', { name: 'Retour aux jeux' }).click();
   await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
 
   await page.getByRole('button', { name: /^Réglages/ }).click();

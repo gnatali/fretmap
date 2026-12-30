@@ -60,14 +60,13 @@ async function arreterPartie(page: Page): Promise<void> {
   await page.getByRole('dialog', { name: 'Pause' }).getByRole('button', { name: 'Arrêter' }).click();
 }
 
-/** « Notes qui tombent », depuis l'accueil de l'application. */
+/** « Notes qui tombent », depuis l'ancienne page d'accueil. */
 async function ouvrirChute(page: Page): Promise<void> {
   await page.getByRole('button', { name: /^Mode 1/ }).click();
-  await page.getByRole('button', { name: 'Notes qui tombent' }).click();
 }
 
 async function commencer(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?ancien');
   await ouvrirChute(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notes qui tombent');
   await page.getByRole('button', { name: 'Commencer aux cordes à vide' }).click();
@@ -106,7 +105,6 @@ test('notes qui tombent : case juste, case fausse, fin, record, journal exporté
   await ouvrirChute(page);
   await expect(page.locator('.records')).toHaveText(/^\d+ points · niveau 1$/);
   await page.getByRole('button', { name: 'Retour' }).click();
-  await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
   await page.getByRole('button', { name: /^Statistiques/ }).click();
   await expect(page.getByRole('region', { name: /^Mode 1/ }).getByText('2 réponses', { exact: false })).toBeVisible();
 });
@@ -139,8 +137,8 @@ test('notes qui tombent : passage au niveau 2, sans débordement à 360 px, puis
   await expect(bulles).toHaveCount(0);
 
   await arreterPartie(page);
-  await page.getByRole('button', { name: 'Retour aux jeux' }).click();
-  await page.getByRole('button', { name: 'Notes qui tombent' }).click();
+  await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
+  await ouvrirChute(page);
   await expect(page.getByRole('button', { name: 'Reprendre au niveau 2 (9 notes)' })).toBeVisible();
 });
 
@@ -149,7 +147,7 @@ test('notes qui tombent : passage au niveau 2, sans débordement à 360 px, puis
  * @returns la position du manche pendant le jeu
  */
 async function passageDepuis(page: Page, positions: { corde: number; case: number }[]): Promise<Rectangle> {
-  await page.goto('/');
+  await page.goto('/?ancien');
   await page.evaluate((positions) => {
     const jeu = { difficulte: 'normal', niveaux: { normal: { niveau: 2, positions } } };
     localStorage.setItem('fretmap.v1', JSON.stringify({ version: 4, jeu }));
@@ -277,7 +275,7 @@ test('notes qui tombent : écran de pause plein écran, score et progression, pi
 test('notes qui tombent : difficulté choisie, gardée après rechargement, et record propre à cette difficulté', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?ancien');
   await ouvrirChute(page);
   await page.getByRole('radio', { name: /^Difficile/ }).check();
   await page.reload();
@@ -293,8 +291,8 @@ test('notes qui tombent : difficulté choisie, gardée après rechargement, et r
   await arreterPartie(page);
   await expect(page.locator('.difficulte')).toHaveText('Difficile');
   await expect(page.getByText('Nouveau record !')).toBeVisible();
-  await page.getByRole('button', { name: 'Retour aux jeux' }).click();
-  await page.getByRole('button', { name: 'Notes qui tombent' }).click();
+  await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
+  await ouvrirChute(page);
   await expect(page.locator('.records')).toHaveText(/^\d+ points · niveau 1$/);
   await page.getByRole('radio', { name: /^Normal/ }).check();
   await expect(page.locator('.records')).toHaveText('Pas encore de partie.');
@@ -303,11 +301,11 @@ test('notes qui tombent : difficulté choisie, gardée après rechargement, et r
 test('aucun écran ne défile horizontalement, même sur un petit téléphone (360 px)', async ({ page }) => {
   for (const largeur of [412, 360]) {
     await page.setViewportSize({ width: largeur, height: 800 });
-    await page.goto('/');
+    await page.goto('/?ancien');
     for (const nom of [/^Mode 1/, /^Mode 2/, /^Accordeur/, /^Statistiques/, /^Réglages/]) {
       await page.getByRole('button', { name: nom }).click();
       expect(await debordants(page), `${nom} à ${largeur} px`).toEqual([]);
-      await page.getByRole('button', { name: /^(Arrêter|Retour|Retour à l’accueil)$/ }).click();
+      await page.getByRole('button', { name: /^(Arrêter|Retour)$/ }).click();
     }
   }
 });

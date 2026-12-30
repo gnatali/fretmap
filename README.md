@@ -11,7 +11,7 @@ Le projet commence par un POC qui vérifie qu'un navigateur peut détecter de fa
 | [`docs/specs-poc-manche-guitare.md`](docs/specs-poc-manche-guitare.md) | Spécifications du POC |
 | [`docs/revue-specs.md`](docs/revue-specs.md) | Revue de cohérence des spécifications |
 | [`poc-guitare/SYNTHESE.md`](poc-guitare/SYNTHESE.md) | Synthèse du POC : résultats par hypothèse et décision |
-| [`docs/specs-app-apprentissage-manche.md`](docs/specs-app-apprentissage-manche.md) | Spécifications de l'application (version 4.1) |
+| [`docs/specs-app-apprentissage-manche.md`](docs/specs-app-apprentissage-manche.md) | Spécifications de l'application (version 4.2) |
 | [`docs/revue-specs-app.md`](docs/revue-specs-app.md) | Revue des spécifications de l'application au regard du POC, décisions |
 | [`poc-chute/`](poc-chute/) | POC du jeu « Notes qui tombent » (Svelte, TypeScript, Vite), futur mode 3 |
 | [`poc-jeux/`](poc-jeux/) | POC « Trois jeux » : duel, course et constellations (TypeScript, Vite, canvas) |
@@ -23,6 +23,10 @@ Publication automatique sur GitHub Pages à chaque push sur la branche par défa
 - application : **https://gnatali.github.io/fretmap/**
 - POC : **https://gnatali.github.io/fretmap/poc/**
 - POC « Notes qui tombent » : **https://gnatali.github.io/fretmap/poc-chute/**
+
+### Ancienne page d'accueil
+
+**https://gnatali.github.io/fretmap/?ancien** ouvre l'accueil d'avant la version 4.2, avec l'ancien mode 1, « Notes qui tombent » (niveaux, records et journal compris). Page gardée pour l'historique et les tests : aucun lien du site n'y mène. Elle partage la progression, les statistiques et les réglages de l'application. En local : `npm run dev` dans `app/`, puis `?ancien`.
 
 Le site est servi en HTTPS : le micro fonctionne aussi depuis un téléphone, sans certificat auto-signé.
 Le workflow est `.github/workflows/pages.yml`. Il exige une activation unique : *Settings → Pages → Build and deployment → Source : GitHub Actions*.
@@ -56,6 +60,7 @@ Le workflow est `.github/workflows/pages.yml`. Il exige une activation unique : 
 - [x] Phase 6 : niveaux débloqués automatiquement (par mode, 80 % sur les dernières réponses), tirage pondéré, focus clavier, affichage à 360 px
 - [x] Mode 1 en trois jeux (duel, course, constellations), « Notes qui tombent » gardé
 - [x] Installation sur le téléphone, ouverture sans réseau
+- [x] Les trois jeux en page d'accueil, l'ancien accueil et « Notes qui tombent » sur une page à part
 - [ ] Phase 7 : essais sur Android avec la guitare (checklist manuelle, spec §10), corrections
 
 ## POC « Notes qui tombent »

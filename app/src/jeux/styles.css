@@ -1,4 +1,4 @@
-/* Les trois jeux du mode 1. Tout est sous `.jeux` pour ne pas toucher aux autres écrans ; chaque jeu a son monde
+/* Page d'accueil et trois jeux du mode 1. Tout est sous `.jeux` pour ne pas toucher aux autres écrans ; chaque jeu a son monde
    (couleurs, police) sous sa classe, le même en clair et en sombre. */
 .jeux {
   position: fixed;
@@ -1068,11 +1068,6 @@
   }
   .aussi .action:disabled {
     opacity: 0.5;
-  }
-  .aussi p {
-    margin-bottom: 14px;
-    font-size: 14px;
-    color: #dcc6a4;
   }
 }
 

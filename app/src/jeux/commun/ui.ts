@@ -11,10 +11,6 @@ export interface App {
   sons: Sons;
   sauver(): void;
   accueil(): void;
-  /** Retour à l'accueil de l'application. */
-  quitter(): void;
-  /** « Notes qui tombent », l'ancien jeu du mode 1. */
-  ouvrirChute(): void;
   /** Réponse du duel, comptée dans les statistiques du mode 1 (même exercice : nom → case). */
   statistique(position: Position, juste: boolean, tempsMs: number): void;
   ranger(partie: PartieJeu): void;

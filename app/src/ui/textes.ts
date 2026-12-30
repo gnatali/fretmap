@@ -54,10 +54,10 @@ export const TEXTES = {
   titre: 'fretmap',
   sousTitre: 'Apprendre les notes du manche de guitare',
   lienPoc: 'Essayer la détection de notes (POC)',
-  niveauxAtteints: (gardiens: number, sur: number, mode2: number) =>
-    `Mode 1 : gardiens vaincus ${gardiens} sur ${sur}. Mode 2 : niveau ${mode2}`,
+  niveauxAtteints: (mode1: number, difficulte: string, mode2: number) =>
+    `Niveau atteint : ${mode1} en mode 1 (${difficulte.toLowerCase()}), ${mode2} en mode 2`,
   entrees: {
-    mode1: { titre: 'Mode 1', description: 'Duel, course et constellations, sans guitare' },
+    mode1: { titre: 'Mode 1', description: 'Notes qui tombent : touchez la case, sans guitare' },
     mode2: { titre: 'Mode 2', description: 'Jouer la note demandée sur sa guitare' },
     accordeur: { titre: 'Accordeur', description: 'Accorder les six cordes' },
     statistiques: { titre: 'Statistiques', description: 'Réussite case par case' },
@@ -102,7 +102,7 @@ export const TEXTES = {
     journal: 'Journal des parties',
     exporter: (parties: number) => `Exporter le journal (${pluriel(parties, 'partie')})`,
     journalNonEnregistre: 'Partie non enregistrée dans le journal : le stockage du navigateur est plein.',
-    retour: 'Retour aux jeux',
+    retour: 'Retour à l’accueil',
   },
   /** Difficultés du jeu du mode 1 (jeu/niveauxDifficulte.ts). */
   difficultes: { facile: 'Facile', normal: 'Normal', difficile: 'Difficile', hardcore: 'Hardcore' } as Record<

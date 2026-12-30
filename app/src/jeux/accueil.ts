@@ -1,4 +1,4 @@
-// Accueil des trois jeux : rang, série, défi du jour, affiches et carte de ce que le joueur sait.
+// Page d'accueil du site, celle des trois jeux : rang, série, défi du jour, affiches et carte de ce que le joueur sait.
 import { partSue } from './commun/maitrise';
 import { JEUX, jourDe, rangDe, serieEnCours, type Jeu } from './commun/progression';
 import { boutonIcone, boutonSon, h, icone, type Ecran, nomCourt } from './commun/ui';
@@ -47,7 +47,7 @@ function peindreAffiche(jeu: Jeu, canvas: HTMLCanvasElement): void {
   ctx.drawImage(boss, Math.round(canvas.width * 0.6), sol - boss.height);
 }
 
-/** Ce que l'accueil du mode 1 montre en plus quand il sert de page d'accueil du site (POC, `?accueil=nouveau`). */
+/** Ce que la page d'accueil montre autour des jeux : accès aux autres écrans, installation. */
 export interface AccueilSite {
   niveauMode2: number;
   ouvrir(ecran: 'mode2' | 'accordeur' | 'statistiques' | 'reglages'): void;
@@ -79,7 +79,7 @@ function avecGuitare(site: AccueilSite): HTMLElement {
 }
 
 export const ecranAccueil =
-  (aller: (jeu: Jeu) => void, site: AccueilSite | null = null): Ecran =>
+  (aller: (jeu: Jeu) => void, site: AccueilSite): Ecran =>
   (racine, app) => {
     const p = app.progression;
     const maintenant = new Date();
@@ -137,12 +137,9 @@ export const ecranAccueil =
       h(
         'header',
         { class: 'barre' },
-        !site && boutonIcone('retour', 'Retour à l’accueil', app.quitter),
-        site
-          ? h('div', { class: 'titre-site' }, h('h1', {}, 'Fretmap'), h('p', {}, 'Les notes du manche, en jouant'))
-          : h('h1', {}, 'Mode 1'),
+        h('div', { class: 'titre-site' }, h('h1', {}, 'Fretmap'), h('p', {}, 'Les notes du manche, en jouant')),
         boutonSon(app),
-        site && boutonIcone('reglages', 'Réglages', () => site.ouvrir('reglages')),
+        boutonIcone('reglages', 'Réglages', () => site.ouvrir('reglages')),
       ),
       h(
         'section',
@@ -168,7 +165,7 @@ export const ecranAccueil =
         ),
       ),
       h('nav', { 'aria-label': 'Jeux' }, ...affiches.map((a) => a.el)),
-      ...(site ? [avecGuitare(site)] : []),
+      avecGuitare(site),
       h(
         'section',
         { class: 'savoir' },
@@ -189,21 +186,18 @@ export const ecranAccueil =
             ),
           ),
         ),
-        site &&
-          h(
-            'button',
-            { type: 'button', class: 'action', onclick: () => site.ouvrir('statistiques') },
-            'Voir mes statistiques',
-          ),
+        h(
+          'button',
+          { type: 'button', class: 'action', onclick: () => site.ouvrir('statistiques') },
+          'Voir mes statistiques',
+        ),
       ),
     );
     racine.append(
       h(
         'section',
         { class: 'aussi' },
-        site?.installer,
-        !site && h('button', { type: 'button', class: 'action', onclick: app.ouvrirChute }, 'Notes qui tombent'),
-        !site && h('p', {}, 'L’ancien jeu du mode 1, avec ses niveaux et ses records.'),
+        site.installer,
         h(
           'button',
           { type: 'button', class: 'action', disabled: app.nombreParties() === 0, onclick: app.exporterJournal },

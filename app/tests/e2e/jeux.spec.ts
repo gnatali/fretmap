@@ -12,7 +12,6 @@ test.afterEach(() => expect(erreurs).toEqual([]));
 /** Ouvre un jeu depuis l'accueil de l'application. */
 async function ouvrir(page: Page, jeu: RegExp): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
   await page.getByRole('button', { name: jeu }).click();
 }
 const DUEL = /Les Gardiens du manche/;
@@ -50,9 +49,8 @@ test('duel : gagner le premier combat ouvre le deuxième', async ({ page }) => {
   expect(journal.parties).toHaveLength(1);
   expect(journal.parties[0]).toMatchObject({ jeu: 'duel', resume: { victoire: true, etoiles: 3 } });
   const nombre = journal.parties[0].reponses.length;
-  await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
-  await expect(page.getByText('gardiens vaincus 1 sur 12')).toBeVisible();
-  await page.getByRole('button', { name: /^Statistiques/ }).click();
+  await expect(page.getByText('Gardiens vaincus : 1 sur 12')).toBeVisible();
+  await page.getByRole('button', { name: 'Voir mes statistiques' }).click();
   await expect(page.getByRole('region', { name: /^Mode 1/ }).getByText(`${nombre} réponses`)).toBeVisible();
 });
 
@@ -98,17 +96,17 @@ test('constellations : allumer Do, le retrouver dans l’album et le défi du jo
   await expect(page.getByText('Constellations : 1 sur 12')).toBeVisible();
 });
 
-test('POC du nouvel accueil : un jeu s’ouvre et y revient, rien ne déborde à 360 px', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto('/?accueil=nouveau');
-  await expect(page.getByRole('heading', { level: 1, name: 'Fretmap' })).toBeVisible();
-  const cadre = page.locator('.jeux');
-  expect(await cadre.evaluate((e) => e.scrollWidth)).toBeLessThanOrEqual(360);
-  await page.getByRole('button', { name: DUEL }).click();
-  await page.getByRole('button', { name: 'Accueil' }).click();
-  await page.getByRole('button', { name: /^Accordeur/ }).click();
-  await page.getByRole('button', { name: 'Arrêter' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Fretmap' })).toBeVisible();
+test('page d’accueil : rien ne déborde, les autres écrans y reviennent', async ({ page }) => {
+  for (const largeur of [412, 360]) {
+    await page.setViewportSize({ width: largeur, height: 800 });
+    await page.goto('/');
+    for (const nom of [/^Jouer les notes/, /^Accordeur/, 'Voir mes statistiques', 'Réglages']) {
+      await expect(page.getByRole('heading', { level: 1, name: 'Fretmap' })).toBeVisible();
+      expect(await page.locator('.jeux').evaluate((e) => e.scrollWidth)).toBeLessThanOrEqual(largeur);
+      await page.getByRole('button', { name: nom }).click();
+      await page.getByRole('button', { name: /^(Arrêter|Retour)$/ }).click();
+    }
+  }
 });
 
 test('rien ne déborde à 360 px, et les cases restent assez grandes', async ({ page }) => {

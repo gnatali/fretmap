@@ -20,16 +20,13 @@
   import { TEXTES } from '../textes';
   import { telecharger } from '../telecharger';
 
-  // Mode 1 (spec §5.1) : accueil des trois jeux, puis le jeu choisi. Les jeux dessinent eux-mêmes leurs écrans (canvas
+  // Page d'accueil du site (spec §5.1 et §7) : les trois jeux du mode 1, puis le jeu choisi ; mène aux autres écrans. Les jeux dessinent eux-mêmes leurs écrans (canvas
   // et DOM, `src/jeux/`) ; ce composant les relie à l'état de l'application.
   interface Props {
     etat: EtatApp;
-    onQuitter: () => void;
-    onChute: () => void;
-    /** POC : cet écran est la page d'accueil du site et ouvre lui-même les autres écrans. */
-    onOuvrir?: AccueilSite['ouvrir'];
+    onOuvrir: AccueilSite['ouvrir'];
   }
-  let { etat, onQuitter, onChute, onOuvrir }: Props = $props();
+  let { etat, onOuvrir }: Props = $props();
   let cadre: HTMLDivElement;
 
   const ECRANS: Record<Jeu, Ecran> = { duel: ecranDuel, route: ecranRoute, ciel: ecranCiel };
@@ -50,9 +47,11 @@
     const progression = $state.snapshot(etat.progression.jeux) as App['progression'];
     const sons = new Sons();
     sons.actif = progression.son;
-    const site: AccueilSite | null = onOuvrir
-      ? { niveauMode2: etat.progression.avancement[2].niveauAtteint, ouvrir: onOuvrir, installer }
-      : null;
+    const site: AccueilSite = {
+      niveauMode2: etat.progression.avancement[2].niveauAtteint,
+      ouvrir: (ecran) => onOuvrir(ecran),
+      installer,
+    };
     let fermer = () => {};
     let quitte = false;
     const afficher = (jeu: Jeu | null) => {
@@ -64,8 +63,6 @@
       sons,
       sauver: () => etat.sauverJeux(progression),
       accueil: () => afficher(null),
-      quitter: onQuitter,
-      ouvrirChute: onChute,
       statistique: (position, juste, tempsMs) =>
         etat.enregistrer({ mode: 1, position, juste, tempsMs, date: new Date() }),
       ranger: (partie) => void etat.ajouterAuJournalJeux(partie),

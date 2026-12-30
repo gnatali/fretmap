@@ -11,6 +11,7 @@ const bouton = () => screen.queryByRole('button', { name: TEXTES.installation.bo
 describe('installation', () => {
   it('propose le bouton quand le navigateur le permet, puis le retire', async () => {
     render(App, { stockage: stockageMemoire() });
+    await screen.findByRole('heading', { level: 1 });
     expect(bouton()).toBeNull();
 
     const prompt = vi.fn(async () => {});
@@ -23,7 +24,7 @@ describe('installation', () => {
     expect(bouton()).toBeNull();
 
     // Installation refusée : les réglages disent comment faire ; acceptée : ils le confirment.
-    await fireEvent.click(screen.getByText(TEXTES.reglages.titre, { selector: '.titre' }));
+    await fireEvent.click(screen.getByRole('button', { name: TEXTES.reglages.titre }));
     expect(screen.getByText(TEXTES.installation.aide)).toBeTruthy();
     window.dispatchEvent(new Event('appinstalled'));
     await tick();

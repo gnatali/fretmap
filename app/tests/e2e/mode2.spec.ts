@@ -7,7 +7,7 @@ test('mode 2 : calibrage, une note juste, une fausse, puis les statistiques', as
     Math.random = () => 0;
   });
   await page.goto('/');
-  await page.getByRole('button', { name: /^Mode 2/ }).click();
+  await page.getByRole('button', { name: /^Jouer les notes/ }).click();
   await expect(page.locator('.question')).toContainText('Jouez Mi (E) à vide');
 
   await page.getByRole('button', { name: 'Démarrer le micro' }).click();
@@ -23,7 +23,7 @@ test('mode 2 : calibrage, une note juste, une fausse, puis les statistiques', as
   await expect(page.getByRole('listitem')).toHaveCount(3);
 
   await page.getByRole('button', { name: 'Arrêter' }).click();
-  await page.getByRole('button', { name: /^Statistiques/ }).click();
+  await page.getByRole('button', { name: 'Voir mes statistiques' }).click();
   const mode2 = page.getByRole('region', { name: /^Mode 2/ });
   await expect(mode2.getByText('3 réponses')).toBeVisible();
   await expect(mode2.getByRole('cell', { name: 'Corde 5, à vide : 50 % sur 2 réponses' })).toBeVisible();

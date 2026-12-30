@@ -26,8 +26,7 @@ test('hors ligne : l’application s’ouvre et un jeu démarre, les autres page
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'fretmap' })).toBeVisible();
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Fretmap' })).toBeVisible();
   await page.getByRole('button', { name: /Les Gardiens du manche/ }).click();
   await expect(page.getByRole('button', { name: 'Combattre Croche-patte' })).toBeVisible();
   // Les polices des jeux viennent aussi du cache.

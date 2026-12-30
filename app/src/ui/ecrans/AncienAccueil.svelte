@@ -3,19 +3,20 @@
 </script>
 
 <script lang="ts">
-  import { COMBATS } from '../../jeux/duel/regles';
-  import { installation } from '../../installation.svelte';
+  import type { Difficulte } from '../../jeu/niveauxDifficulte';
+  import type { Mode } from '../../progression/modele';
   import { TEXTES } from '../textes';
 
+  // Page d'accueil d'avant la version 4.2, avec « Notes qui tombent » en mode 1 : gardée pour l'historique et les tests,
+  // à l'adresse `?ancien` (README du dépôt), sans lien depuis le site.
   interface Props {
-    /** Combats gagnés au duel du mode 1, en notes naturelles. */
-    gardiens: number;
-    /** Niveau atteint au mode 2. */
-    niveauMode2: number;
+    /** Niveau atteint dans chaque mode (mode 1 : niveau du jeu dans la difficulté choisie). */
+    niveaux: Record<Mode, number>;
+    difficulteMode1: Difficulte;
     onAller: (destination: Destination) => void;
   }
 
-  let { gardiens, niveauMode2, onAller }: Props = $props();
+  let { niveaux, difficulteMode1, onAller }: Props = $props();
 
   // Ordre de la spec §7.
   const entrees: Destination[] = ['mode1', 'mode2', 'accordeur', 'statistiques', 'reglages'];
@@ -24,7 +25,7 @@
 <header>
   <h1>{TEXTES.titre}</h1>
   <p class="sous-titre">{TEXTES.sousTitre}</p>
-  <p class="niveau">{TEXTES.niveauxAtteints(gardiens, COMBATS.length, niveauMode2)}</p>
+  <p class="niveau">{TEXTES.niveauxAtteints(niveaux[1], TEXTES.difficultes[difficulteMode1], niveaux[2])}</p>
 </header>
 
 <nav aria-label="Écrans">
@@ -39,14 +40,6 @@
     {/each}
   </ul>
 </nav>
-
-{#if installation.possible}
-  <p class="installer">
-    <button type="button" class="principal" onclick={() => void installation.installer()}>
-      {TEXTES.installation.bouton}
-    </button>
-  </p>
-{/if}
 
 <p class="poc"><a href="./poc/">{TEXTES.lienPoc}</a></p>
 
@@ -73,7 +66,7 @@
     display: grid;
     gap: 0.75rem;
   }
-  nav button {
+  button {
     width: 100%;
     min-height: 44px;
     display: grid;
@@ -94,12 +87,6 @@
   .description {
     color: var(--discret);
     font-size: 0.9375rem;
-  }
-  .installer {
-    margin: 1.5rem 0 0;
-  }
-  .installer button {
-    width: 100%;
   }
   .poc {
     margin-top: 1.5rem;
