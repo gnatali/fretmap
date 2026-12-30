@@ -60,15 +60,21 @@ async function arreterPartie(page: Page): Promise<void> {
   await page.getByRole('dialog', { name: 'Pause' }).getByRole('button', { name: 'Arrêter' }).click();
 }
 
+/** « Notes qui tombent », depuis l'accueil de l'application. */
+async function ouvrirChute(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^Mode 1/ }).click();
+  await page.getByRole('button', { name: 'Notes qui tombent' }).click();
+}
+
 async function commencer(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mode 1');
+  await ouvrirChute(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notes qui tombent');
   await page.getByRole('button', { name: 'Commencer aux cordes à vide' }).click();
   await expect(page.locator('.note.attendue')).toBeVisible({ timeout: 5000 });
 }
 
-test('mode 1 : case juste, case fausse, fin, record, journal exporté et statistiques', async ({ page }) => {
+test('notes qui tombent : case juste, case fausse, fin, record, journal exporté et statistiques', async ({ page }) => {
   await commencer(page);
   // Cordes à vide : la consigne ne donne que le nom.
   await expect(page.locator('.consigne')).toHaveText(/ · à vide$/);
@@ -97,14 +103,17 @@ test('mode 1 : case juste, case fausse, fin, record, journal exporté et statist
 
   // Après rechargement : records au départ, réponses dans les statistiques.
   await page.reload();
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
+  await ouvrirChute(page);
   await expect(page.locator('.records')).toHaveText(/^\d+ points · niveau 1$/);
   await page.getByRole('button', { name: 'Retour' }).click();
+  await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
   await page.getByRole('button', { name: /^Statistiques/ }).click();
   await expect(page.getByRole('region', { name: /^Mode 1/ }).getByText('2 réponses', { exact: false })).toBeVisible();
 });
 
-test('mode 1 : passage au niveau 2, sans débordement à 360 px, puis reprise au niveau 2', async ({ page }) => {
+test('notes qui tombent : passage au niveau 2, sans débordement à 360 px, puis reprise au niveau 2', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await commencer(page);
   expect(await debordants(page)).toEqual([]);
@@ -130,9 +139,8 @@ test('mode 1 : passage au niveau 2, sans débordement à 360 px, puis reprise au
   await expect(bulles).toHaveCount(0);
 
   await arreterPartie(page);
-  await page.getByRole('button', { name: 'Accueil' }).click();
-  await expect(page.getByText('Niveau atteint : 2 en mode 1')).toBeVisible();
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
+  await page.getByRole('button', { name: 'Retour aux jeux' }).click();
+  await page.getByRole('button', { name: 'Notes qui tombent' }).click();
   await expect(page.getByRole('button', { name: 'Reprendre au niveau 2 (9 notes)' })).toBeVisible();
 });
 
@@ -147,7 +155,7 @@ async function passageDepuis(page: Page, positions: { corde: number; case: numbe
     localStorage.setItem('fretmap.v1', JSON.stringify({ version: 4, jeu }));
   }, positions);
   await page.reload();
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
+  await ouvrirChute(page);
   await page.getByRole('button', { name: 'Reprendre au niveau 2 (3 notes)' }).click();
   await expect(page.locator('.note.attendue')).toBeVisible({ timeout: 5000 });
   const manche = (await page.locator('.plateau').boundingBox())!;
@@ -176,7 +184,9 @@ async function verifierCadre(page: Page, niveau: number): Promise<void> {
 const positionsBulles = (page: Page) =>
   page.locator('.note.presentee').evaluateAll((b) => b.map((e) => e.getAttribute('data-position')));
 
-test('mode 1 : nouvelles notes en bas du manche de 8 cases, bilan posé au-dessus sans les cacher', async ({ page }) => {
+test('notes qui tombent : nouvelles notes en bas du manche de 8 cases, bilan posé au-dessus sans les cacher', async ({
+  page,
+}) => {
   // Captures de l'utilisateur aux niveaux 7 et 8 : nouvelles notes sur les cases 6 et 7, que le bilan cachait. Un
   // niveau de 3 notes des cases 6 et 7 donne le même cas dès le premier passage : nouvelles notes sur la case 6 des
   // cordes 6, 5 et 4, manche de 8 cases.
@@ -200,7 +210,9 @@ test('mode 1 : nouvelles notes en bas du manche de 8 cases, bilan posé au-dessu
   await expect(page.locator('.note.attendue')).toBeVisible({ timeout: 5000 });
 });
 
-test('mode 1 : nouvelles notes sur les cases 1 et 4, bilan posé entre elles sur un petit écran', async ({ page }) => {
+test('notes qui tombent : nouvelles notes sur les cases 1 et 4, bilan posé entre elles sur un petit écran', async ({
+  page,
+}) => {
   // Capture de l'utilisateur au passage du niveau 5 au niveau 6 (normal) : Ré# et Sol# en case 1, Si en case 4, sur le
   // manche de 6 cases. Le cadre, posé sur la seule case 0, était coupé ; il va sur les cases 2 et 3, entre elles.
   await page.setViewportSize({ width: 360, height: 640 });
@@ -231,7 +243,9 @@ test('mode 1 : nouvelles notes sur les cases 1 et 4, bilan posé entre elles sur
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fin de partie');
 });
 
-test('mode 1 : écran de pause plein écran, score et progression, pictos lecture et stop', async ({ page }) => {
+test('notes qui tombent : écran de pause plein écran, score et progression, pictos lecture et stop', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await commencer(page);
   // Pas de bouton « Arrêter » pendant le jeu.
@@ -260,14 +274,14 @@ test('mode 1 : écran de pause plein écran, score et progression, pictos lectur
   await expect(page.locator('.note.attendue')).toBeVisible();
 });
 
-test('mode 1 : difficulté choisie, gardée après rechargement, et record propre à cette difficulté', async ({
+test('notes qui tombent : difficulté choisie, gardée après rechargement, et record propre à cette difficulté', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
+  await ouvrirChute(page);
   await page.getByRole('radio', { name: /^Difficile/ }).check();
   await page.reload();
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
+  await ouvrirChute(page);
   await expect(page.getByRole('radio', { name: /^Difficile/ })).toBeChecked();
   await expect(page.getByRole('heading', { name: 'Records en difficile' })).toBeVisible();
   await expect(page.locator('.records')).toHaveText('Pas encore de partie.');
@@ -279,8 +293,8 @@ test('mode 1 : difficulté choisie, gardée après rechargement, et record propr
   await arreterPartie(page);
   await expect(page.locator('.difficulte')).toHaveText('Difficile');
   await expect(page.getByText('Nouveau record !')).toBeVisible();
-  await page.getByRole('button', { name: 'Accueil' }).click();
-  await page.getByRole('button', { name: /^Mode 1/ }).click();
+  await page.getByRole('button', { name: 'Retour aux jeux' }).click();
+  await page.getByRole('button', { name: 'Notes qui tombent' }).click();
   await expect(page.locator('.records')).toHaveText(/^\d+ points · niveau 1$/);
   await page.getByRole('radio', { name: /^Normal/ }).check();
   await expect(page.locator('.records')).toHaveText('Pas encore de partie.');
@@ -293,7 +307,7 @@ test('aucun écran ne défile horizontalement, même sur un petit téléphone (3
     for (const nom of [/^Mode 1/, /^Mode 2/, /^Accordeur/, /^Statistiques/, /^Réglages/]) {
       await page.getByRole('button', { name: nom }).click();
       expect(await debordants(page), `${nom} à ${largeur} px`).toEqual([]);
-      await page.getByRole('button', { name: /^(Arrêter|Retour)$/ }).click();
+      await page.getByRole('button', { name: /^(Arrêter|Retour|Retour à l’accueil)$/ }).click();
     }
   }
 });

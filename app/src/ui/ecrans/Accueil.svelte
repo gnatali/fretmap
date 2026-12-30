@@ -3,18 +3,18 @@
 </script>
 
 <script lang="ts">
-  import type { Difficulte } from '../../jeu/niveauxDifficulte';
-  import type { Mode } from '../../progression/modele';
+  import { COMBATS } from '../../jeux/duel/regles';
   import { TEXTES } from '../textes';
 
   interface Props {
-    /** Niveau atteint dans chaque mode (mode 1 : niveau du jeu dans la difficulté choisie). */
-    niveaux: Record<Mode, number>;
-    difficulteMode1: Difficulte;
+    /** Combats gagnés au duel du mode 1, en notes naturelles. */
+    gardiens: number;
+    /** Niveau atteint au mode 2. */
+    niveauMode2: number;
     onAller: (destination: Destination) => void;
   }
 
-  let { niveaux, difficulteMode1, onAller }: Props = $props();
+  let { gardiens, niveauMode2, onAller }: Props = $props();
 
   // Ordre de la spec §7.
   const entrees: Destination[] = ['mode1', 'mode2', 'accordeur', 'statistiques', 'reglages'];
@@ -23,7 +23,7 @@
 <header>
   <h1>{TEXTES.titre}</h1>
   <p class="sous-titre">{TEXTES.sousTitre}</p>
-  <p class="niveau">{TEXTES.niveauxAtteints(niveaux[1], TEXTES.difficultes[difficulteMode1], niveaux[2])}</p>
+  <p class="niveau">{TEXTES.niveauxAtteints(gardiens, COMBATS.length, niveauMode2)}</p>
 </header>
 
 <nav aria-label="Écrans">

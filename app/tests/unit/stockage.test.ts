@@ -1,3 +1,4 @@
+import { progressionNeuve } from '../../src/jeux/commun/progression';
 import { describe, expect, it } from 'vitest';
 import {
   REGLAGES_DEFAUT,
@@ -94,7 +95,7 @@ describe('charger et sauver', () => {
   });
 
   it('traite une version inconnue comme illisible', () => {
-    const s = stockageMemoire({ [CLE_STOCKAGE]: JSON.stringify({ ...exemple(), version: 5 }) });
+    const s = stockageMemoire({ [CLE_STOCKAGE]: JSON.stringify({ ...exemple(), version: 6 }) });
     expect(charger(s).etat).toBe('corrompu');
     expect(s.donnees[CLE_ILLISIBLE]).toBeDefined();
   });
@@ -128,9 +129,10 @@ describe('migrer', () => {
     const { statistiques, reglages } = exemple();
     const v1 = { version: 1, niveauActuel: 3, scoreParNiveau: {}, statistiques, reglages };
     expect(migrer(v1)).toEqual({
-      version: 4,
+      version: 5,
       avancement: { 2: { niveauAtteint: 3, dernieresReponses: [] } },
       jeu: jeuInitial(),
+      jeux: progressionNeuve(),
       statistiques,
       reglages,
     });
@@ -146,9 +148,10 @@ describe('migrer', () => {
       reglages: { ...REGLAGES_DEFAUT, afficherNotes: false, afficherCaseMode2: true, seuilSilenceDb: -67.9 },
     };
     expect(migrer(v2)).toEqual({
-      version: 4,
+      version: 5,
       avancement: { 2: { niveauAtteint: 1, dernieresReponses: [] } },
       jeu: jeuInitial(),
+      jeux: progressionNeuve(),
       statistiques: exemple().statistiques,
       reglages: { ...REGLAGES_DEFAUT, afficherCaseMode2: true, seuilSilenceDb: -67.9 },
     });

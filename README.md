@@ -11,7 +11,7 @@ Le projet commence par un POC qui vérifie qu'un navigateur peut détecter de fa
 | [`docs/specs-poc-manche-guitare.md`](docs/specs-poc-manche-guitare.md) | Spécifications du POC |
 | [`docs/revue-specs.md`](docs/revue-specs.md) | Revue de cohérence des spécifications |
 | [`poc-guitare/SYNTHESE.md`](poc-guitare/SYNTHESE.md) | Synthèse du POC : résultats par hypothèse et décision |
-| [`docs/specs-app-apprentissage-manche.md`](docs/specs-app-apprentissage-manche.md) | Spécifications de l'application (version 2.7) |
+| [`docs/specs-app-apprentissage-manche.md`](docs/specs-app-apprentissage-manche.md) | Spécifications de l'application (version 4.0) |
 | [`docs/revue-specs-app.md`](docs/revue-specs-app.md) | Revue des spécifications de l'application au regard du POC, décisions |
 | [`poc-chute/`](poc-chute/) | POC du jeu « Notes qui tombent » (Svelte, TypeScript, Vite), futur mode 3 |
 | [`poc-jeux/`](poc-jeux/) | POC « Trois jeux » : duel, course et constellations (TypeScript, Vite, canvas) |
@@ -54,6 +54,7 @@ Le workflow est `.github/workflows/pages.yml`. Il exige une activation unique : 
 - [ ] Mode 2 essayé sur Android avec la guitare (checklist manuelle, spec §10)
 - [x] Phase 5 : accordeur (quatre accordages, cordes et chromatique, référence A4), écran Réglages, export et import JSON, réinitialisation
 - [x] Phase 6 : niveaux débloqués automatiquement (par mode, 80 % sur les dernières réponses), tirage pondéré, focus clavier, affichage à 360 px
+- [x] Mode 1 en trois jeux (duel, course, constellations), « Notes qui tombent » gardé
 - [ ] Phase 7 : essais sur Android avec la guitare (checklist manuelle, spec §10), corrections
 
 ## POC « Notes qui tombent »

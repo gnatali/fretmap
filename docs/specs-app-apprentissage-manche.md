@@ -2,7 +2,7 @@
 
 Document destiné à Claude Code. Il décrit l'application à construire à partir du POC validé. Lire l'intégralité avant de commencer.
 
-**Version 3.10** (02/11/2026) : essais, réussites et notes acquises remis à zéro à chaque passage de niveau ; toutes les notes du niveau sont à valider de nouveau (§5.1). Version 3.9 (02/11/2026) : écran de pause en plein écran avec le score et la progression, pictos lecture ▶ (reprendre) et stop ■ (arrêter) ; plus de bouton « Arrêter » pendant le jeu, arrêt depuis la pause ou le bilan d'un niveau (§5.1). Version 3.8 (02/11/2026) : le bilan du passage de niveau ne liste plus les nouvelles notes (elles sont sur le manche) et se pose dans la plus longue bande de cases sans nouvelle note, entre elles comprises (§5.1). Version 3.7 (02/11/2026) : au passage de niveau, bilan posé sur le manche du côté que les nouvelles notes laissent libre, sans les cacher ; le manche garde sa taille (§5.1). Version 3.6 (01/11/2026) : difficultés distinguées par la vitesse, les essais par note et la rapidité exigée ; hardcore en « 4 sur 5 » avec priorité de tirage aux notes non acquises (§5.1), après le journal du 01/11 (`app/resultats/README.md`). Version 3.5 (01/11/2026) : en facile, seulement des notes naturelles ; un niveau et des notes par difficulté (§5.1), schéma de données version 4 (§6). Version 3.4 (31/10/2026) : rapidité d'un essai mesurée du moment où la note est demandée à la bonne réponse, sans le temps passé à l'écran avant (§5.1). Version 3.3 (31/10/2026) : passage de niveau avec un bouton « Continuer au niveau N » au lieu de la pause de 6 s, nouvelles notes montrées en bulles sur leur case, puis le compte à rebours du départ (§5.1). Version 3.2 (31/10/2026) : hardcore en « note acquise », facile à 40 % par note avec la bonne case montrée après une erreur, notes validées visibles, note ratée qui revient (§5.1), après les journaux du 31/10 (`app/resultats/README.md`). Version 3.1 (31/10/2026) : choix de la difficulté du mode 1 (facile, normal, difficile, hardcore) et records par difficulté (§5.1, §6), après le premier journal du jeu (`app/resultats/README.md`). Version 3.0 (31/10/2026) : le mode 1 devient le jeu « Notes qui tombent » au toucher, repris du mode progressif du POC `poc-chute/` (§5.1), à la demande de l'utilisateur après sa session du 30/10 (export analysé dans [`app/resultats/README.md`](../app/resultats/README.md)) ; schéma de données version 3 (§6). Version 2.7 : mise en cohérence avec les résultats du POC (version 2), points à confirmer tranchés le 26/10/2026 (toutes les propositions acceptées, interface en Svelte, version 2.1), réglage de notation des notes le 27/10/2026 (version 2.2), sept niveaux (notes naturelles ou toutes les notes pour les cases 0 à 7 et 0 à 12) le même jour (version 2.3), plage du mode 2 étendue aux cases 0 à 12 après le scénario 6 du POC (version 2.4), comptage des notes fausses du mode 2 (version 2.5), précisions de la phase 5 sur les réglages (version 2.6), puis niveaux par mode, passage sur les dernières réponses et tirage pondéré (phase 6, version 2.7). Les changements et leur justification sont dans [`revue-specs-app.md`](revue-specs-app.md).
+**Version 4.0** (30/12/2026) : le mode 1 s'ouvre sur trois jeux repris du POC `poc-jeux/` : le duel, jeu principal, la course et les constellations ; « Notes qui tombent » y reste accessible (§5.1) ; schéma de données version 5 (§6). Version 3.10 (02/11/2026) : essais, réussites et notes acquises remis à zéro à chaque passage de niveau ; toutes les notes du niveau sont à valider de nouveau (§5.1). Version 3.9 (02/11/2026) : écran de pause en plein écran avec le score et la progression, pictos lecture ▶ (reprendre) et stop ■ (arrêter) ; plus de bouton « Arrêter » pendant le jeu, arrêt depuis la pause ou le bilan d'un niveau (§5.1). Version 3.8 (02/11/2026) : le bilan du passage de niveau ne liste plus les nouvelles notes (elles sont sur le manche) et se pose dans la plus longue bande de cases sans nouvelle note, entre elles comprises (§5.1). Version 3.7 (02/11/2026) : au passage de niveau, bilan posé sur le manche du côté que les nouvelles notes laissent libre, sans les cacher ; le manche garde sa taille (§5.1). Version 3.6 (01/11/2026) : difficultés distinguées par la vitesse, les essais par note et la rapidité exigée ; hardcore en « 4 sur 5 » avec priorité de tirage aux notes non acquises (§5.1), après le journal du 01/11 (`app/resultats/README.md`). Version 3.5 (01/11/2026) : en facile, seulement des notes naturelles ; un niveau et des notes par difficulté (§5.1), schéma de données version 4 (§6). Version 3.4 (31/10/2026) : rapidité d'un essai mesurée du moment où la note est demandée à la bonne réponse, sans le temps passé à l'écran avant (§5.1). Version 3.3 (31/10/2026) : passage de niveau avec un bouton « Continuer au niveau N » au lieu de la pause de 6 s, nouvelles notes montrées en bulles sur leur case, puis le compte à rebours du départ (§5.1). Version 3.2 (31/10/2026) : hardcore en « note acquise », facile à 40 % par note avec la bonne case montrée après une erreur, notes validées visibles, note ratée qui revient (§5.1), après les journaux du 31/10 (`app/resultats/README.md`). Version 3.1 (31/10/2026) : choix de la difficulté du mode 1 (facile, normal, difficile, hardcore) et records par difficulté (§5.1, §6), après le premier journal du jeu (`app/resultats/README.md`). Version 3.0 (31/10/2026) : le mode 1 devient le jeu « Notes qui tombent » au toucher, repris du mode progressif du POC `poc-chute/` (§5.1), à la demande de l'utilisateur après sa session du 30/10 (export analysé dans [`app/resultats/README.md`](../app/resultats/README.md)) ; schéma de données version 3 (§6). Version 2.7 : mise en cohérence avec les résultats du POC (version 2), points à confirmer tranchés le 26/10/2026 (toutes les propositions acceptées, interface en Svelte, version 2.1), réglage de notation des notes le 27/10/2026 (version 2.2), sept niveaux (notes naturelles ou toutes les notes pour les cases 0 à 7 et 0 à 12) le même jour (version 2.3), plage du mode 2 étendue aux cases 0 à 12 après le scénario 6 du POC (version 2.4), comptage des notes fausses du mode 2 (version 2.5), précisions de la phase 5 sur les réglages (version 2.6), puis niveaux par mode, passage sur les dernières réponses et tirage pondéré (phase 6, version 2.7). Les changements et leur justification sont dans [`revue-specs-app.md`](revue-specs-app.md).
 
 Dépôt GitHub : `gnatali/fretmap` (existant, avec le POC dans `poc-guitare/`).
 
@@ -96,7 +96,26 @@ Pas de backend, pas de framework lourd, pas de service tiers.
 
 ## 5. Fonctionnalités
 
-### 5.1 Mode 1 : « Notes qui tombent » au toucher
+### 5.1 Mode 1 : trois jeux, et « Notes qui tombent »
+
+#### Les trois jeux (version 4.0)
+
+Repris du POC [`poc-jeux/`](../poc-jeux/README.md), acceptés par l'utilisateur le 30/12/2026. Code : `src/jeux/`. Règles et valeurs à régler : README du POC ; ce qui suit est propre à l'application.
+
+- **Accueil du mode 1** : rang et points, série de jours, défi du jour, une affiche par jeu, la carte « Ton manche », puis « Notes qui tombent » et l'export du journal.
+- **Les Gardiens du manche** (duel), **jeu principal** : un monstre demande une note sur une corde, on touche sa case. 12 combats en 3 mondes (cases 0 à 4, 5 à 8, 9 à 12), en notes naturelles ou avec les dièses.
+- **Néon Drive** (course) : une case s'allume, on choisit le nom de sa note.
+- **Ciel de cordes** (constellations) : une note, toutes ses positions à trouver.
+- **Mémoire par position**, gardée d'un jour à l'autre et propre à chaque exercice (placer, nommer, repérer) : les notes fragiles ou à revoir sont tirées plus souvent.
+- **Statistiques** : chaque réponse du duel compte dans le mode 1 (même exercice : nom → case). Un temps écoulé compte comme une erreur. La course et les constellations n'y comptent pas.
+- **Notation** : le réglage s'applique aux trois jeux ; aux places étroites, le nom principal seul (« Do », ou « C » en anglo-saxonne).
+- **Journal** : chaque réponse de chaque partie, même quittée avant la fin (`resume` nul) : position, note, juste ou non, temps depuis la demande (ou la dernière erreur), réponse donnée. Les 100 dernières parties, clé `fretmap.journal-jeux.v1`, export `journal-jeux-*.json` (format `fretmap-jeux-journal`), hors de l'export de la progression.
+- **Affichage** : chaque jeu a ses couleurs et sa police, les mêmes en clair et en sombre.
+- Suite possible, non commencée : le duel joué à la guitare, au micro.
+
+#### « Notes qui tombent » au toucher
+
+Jeu du mode 1 jusqu'à la version 3.10, gardé avec ses niveaux, records et journal. Dans cette partie, « le mode 1 » désigne ce jeu.
 
 Version 3.0. Le quiz du mode 1 (une question, 1 s d'attente, 7 niveaux) n'était pas assez prenant et ne faisait pas assez répéter chaque note : 104 réponses sur 29 positions, environ 2 essais par position hors cordes à vide (`app/resultats/README.md`). Il est remplacé par le **mode progressif du POC « Notes qui tombent »** ([`specs-poc-chute.md`](specs-poc-chute.md) §16), joué en touchant la case au lieu de jouer la note à la guitare. Code : `src/jeu/` (copié de `poc-chute/src/jeu/`, puis adapté au toucher : `partie.ts`).
 
@@ -274,10 +293,22 @@ interface ProgressionJeu {                    // jeu du mode 1 (§5.1)
   records: Record<Difficulte, { score: number; niveau: number }>;
 }
 
+interface ProgressionJeux {                   // trois jeux du mode 1 (§5.1), version 5
+  maitrise: Record<string, { boite: number; aRevoirMs: number; essais: number; justes: number }>;  // « placer:6-3 »
+  duel: Record<string, number>;               // étoiles par combat (« 1-1 », « 1-1# » avec les dièses)
+  route: { record: number; secteur: number };
+  ciel: Partial<Record<NomNote, { etoiles: number; aRevoirMs: number }>>;
+  serie: { jours: number; dernier: string };
+  defi: { jour: string; faits: ('duel' | 'route' | 'ciel')[] };
+  points: number;
+  son: boolean;
+}
+
 interface Progression {
-  version: 4;
+  version: 5;
   avancement: { 2: AvancementMode };          // niveaux du mode 2
-  jeu: ProgressionJeu;
+  jeu: ProgressionJeu;                        // « Notes qui tombent »
+  jeux: ProgressionJeux;
   statistiques: Statistique[];
   reglages: Reglages;
 }
@@ -285,7 +316,7 @@ interface Progression {
 
 Règles :
 - Les statistiques sont mises à jour à chaque réponse, dans le mode concerné. Une attaque « non reconnue » (5.2) n'est pas une réponse.
-- Une migration est prévue dès la v1 (fonction `migrer(progression)`). Version 2 : la version 1 (`niveauActuel` commun aux deux modes, `scoreParNiveau` jamais rempli) est convertie ; son niveau devient le niveau atteint des deux modes. Version 3 : l'avancement du mode 1 et le réglage `afficherNotes` sont abandonnés, le jeu du mode 1 commence aux cordes à vide, les statistiques et les autres réglages sont gardés. Version 3.1 de la spec, sans changer de schéma : `difficulte` et `records` s'ajoutent au jeu ; un `record` unique devient celui du mode normal, une difficulté absente ou inconnue devient normal. Version 4 (spec 3.5) : le niveau et les notes du jeu, communs aux difficultés en version 3, deviennent ceux de chaque difficulté ; le facile repart aux cordes à vide s'ils ont des notes altérées (comme un niveau invalide, ou un niveau du facile avec des notes altérées dans un fichier importé).
+- Une migration est prévue dès la v1 (fonction `migrer(progression)`). Version 2 : la version 1 (`niveauActuel` commun aux deux modes, `scoreParNiveau` jamais rempli) est convertie ; son niveau devient le niveau atteint des deux modes. Version 3 : l'avancement du mode 1 et le réglage `afficherNotes` sont abandonnés, le jeu du mode 1 commence aux cordes à vide, les statistiques et les autres réglages sont gardés. Version 3.1 de la spec, sans changer de schéma : `difficulte` et `records` s'ajoutent au jeu ; un `record` unique devient celui du mode normal, une difficulté absente ou inconnue devient normal. Version 4 (spec 3.5) : le niveau et les notes du jeu, communs aux difficultés en version 3, deviennent ceux de chaque difficulté ; le facile repart aux cordes à vide s'ils ont des notes altérées (comme un niveau invalide, ou un niveau du facile avec des notes altérées dans un fichier importé). Version 5 (spec 4.0) : les trois jeux s'ajoutent et commencent à zéro ; tout le reste est gardé. Un champ absent ou invalide des jeux reprend sa valeur neuve sans perdre les autres.
 - Le journal des parties du mode 1 est à part (§5.1), hors de l'export de la progression.
 - Un export JSON et un import JSON permettent de sauvegarder la progression manuellement.
 - Un réglage ajouté sans changer le sens des autres ne change pas la version du schéma : `migrer` complète les réglages absents avec leur valeur par défaut (cas de `notation`).
@@ -295,15 +326,15 @@ Règles :
 ## 7. Interface et parcours
 
 **Écrans**
-1. **Accueil** : boutons Mode 1, Mode 2, Accordeur, Statistiques, Réglages. Affichage du niveau atteint dans chaque mode.
-2. **Mode 1** : départ (reprise, records, journal), partie (manche et notes qui tombent, score, niveau, réussite, vitesse, bouton pause ; écran de pause avec lecture ▶ et stop ■), fin de partie.
+1. **Accueil** : boutons Mode 1, Mode 2, Accordeur, Statistiques, Réglages. Affichage des gardiens vaincus (mode 1) et du niveau atteint (mode 2).
+2. **Mode 1** : accueil des trois jeux, écrans de chaque jeu. « Notes qui tombent » : départ (reprise, records, journal), partie (manche et notes qui tombent, score, niveau, réussite, vitesse, bouton pause ; écran de pause avec lecture ▶ et stop ■), fin de partie.
 3. **Mode 2** : question, indicateur en direct, historique des dernières réponses, bouton « Arrêter ».
 4. **Accordeur** : aiguille, sélection de corde, accordage, A4.
 5. **Statistiques** : tableau des positions (grille 6 × 13, par mode) colorées selon le taux de réussite, niveau atteint, séries.
 6. **Réglages** : liste des options de 5.4.
 
 **Parcours minimal**
-- Au premier lancement : écran d'accueil, accès direct au Mode 1, aux cordes à vide. Aucune inscription, aucun formulaire.
+- Au premier lancement : écran d'accueil, accès direct au Mode 1, premier combat du duel ouvert. Aucune inscription, aucun formulaire.
 - Mode 2 et accordeur demandent le micro au premier usage, avec un texte explicatif avant la demande de permission, puis la consigne de calibrage (« ne jouez pas pendant 2 s »).
 
 **Mobile**
@@ -412,10 +443,12 @@ Les règles de validation du mode 2 (première note stable après une attaque, n
 - `niveaux.ts` : passage de niveau au seuil, pas de passage en dessous, niveau 7 sans fin, limite de plage du mode 2.
 - `stockage.ts` : sauvegarde, lecture, migration (versions 1 et 2, dont l'export de l'utilisateur du 31/10/2026, et un réglage `notation` absent qui devient `les-deux`), comportement si `localStorage` est vide ou corrompu.
 - `jeu/` : tests du POC repris (chute, enchaînement, horloge, difficulté, réussite) ; `partie.test.ts` (note immobile, case juste et fausse, note perdue et ratée, cordes à vide au nom seul, passage de niveau, reprise, tirage des nouvelles notes, journal) ; `journal.test.ts` (export, 20 parties gardées, stockage plein).
-- `mode1.test.ts` (composant) : compte à rebours, case juste et fausse, pause, passage de niveau, fin, records, reprise.
+- `jeux-*.test.ts` : règles des trois jeux, mémoire, progression (lecture tolérante), journal, sons.
+- `mode1.test.ts` (composant, « Notes qui tombent ») : compte à rebours, case juste et fausse, pause, passage de niveau, fin, records, reprise.
 
 **End-to-end (Playwright)**
-- Mode 1 : case juste, case fausse, fin, record, journal exporté, statistiques ; passage au niveau 2 sans débordement à 360 px, puis reprise au niveau 2.
+- Trois jeux : premier combat gagné, enregistré, exporté dans le journal et compté dans les statistiques ; erreur et pause ; course ; constellation ; rien ne déborde à 360 px.
+- « Notes qui tombent » : case juste, case fausse, fin, record, journal exporté, statistiques ; passage au niveau 2 sans débordement à 360 px, puis reprise au niveau 2.
 - Réglages : modification et persistance après rechargement.
 - Export et import JSON.
 - Mode 2 : Chromium avec un micro simulé par un fichier WAV (`--use-fake-device-for-media-stream`, `--use-file-for-fake-audio-capture`). Le fichier commence par au moins 2 s de silence (calibrage), puis contient une note juste et une note fausse. Méthode utilisée pendant le POC.
@@ -435,7 +468,7 @@ La version 1 est terminée quand :
 
 - [ ] `npm run dev`, `npm run build` et `npm test` passent sans erreur dans `app/`
 - [ ] Le déploiement GitHub Pages se fait automatiquement depuis `main`, application à la racine du site et POC sous `/poc/`
-- [ ] Le mode 1 est le jeu « Notes qui tombent » au toucher (§5.1), avec niveaux, points, records, journal et statistiques
+- [ ] Le mode 1 propose les trois jeux et « Notes qui tombent » (§5.1), avec niveaux, points, records, journal et statistiques
 - [ ] Le mode 2 valide les notes des cases 0 à 12 sur Android avec guitare acoustique
 - [ ] L'accordeur couvre les quatre accordages et la référence A4 réglable
 - [ ] La progression survit à un rechargement, et l'export et l'import JSON fonctionnent
@@ -459,6 +492,7 @@ La version 1 est terminée quand :
 | 5 | Accordeur complet, réglages (dont la notation des notes, déjà affichée et réglable dans le mode 1), export et import | Accordeur et réglages |
 | 6 | Niveaux, pondération des tirages, finitions visuelles, accessibilité | Version 1 candidate |
 | 6 bis | Mode 1 : jeu « Notes qui tombent » au toucher, repris du mode progressif du POC (§5.1), records, journal ; schéma version 3 (31/10/2026) ; puis choix de la difficulté et records par difficulté (version 3.1) ; hardcore en note acquise, facile plus facile, notes validées visibles, note ratée qui revient (version 3.2) ; passage de niveau avec un bouton (version 3.3) ; rapidité depuis la demande (version 3.4) ; facile en notes naturelles, un niveau par difficulté, schéma version 4 (version 3.5) ; difficultés distinguées par la vitesse, les essais et la rapidité, hardcore en « 4 sur 5 » (version 3.6) ; bilan du passage posé sur le manche (version 3.7), sans la liste des nouvelles notes (version 3.8) ; écran de pause plein écran, pictos lecture et stop, plus de bouton « Arrêter » pendant le jeu (version 3.9) ; réussites remises à zéro à chaque niveau (version 3.10) | Mode 1 jouable |
+| 6 ter | Mode 1 : duel, course et constellations repris de `poc-jeux/`, « Notes qui tombent » gardé, journal des jeux, schéma version 5 (version 4.0, 30/12/2026) | Mode 1 en trois jeux |
 | 7 | Tests terrain sur Android avec guitare (checklist), corrections | Version 1 publiée |
 
 ---

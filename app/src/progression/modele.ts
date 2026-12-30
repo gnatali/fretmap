@@ -1,6 +1,7 @@
 // Modèle de données de la progression (spec §6) et valeurs par défaut.
 import { SEUIL_SILENCE_DBFS_DEFAUT } from '../audio/niveau';
 import { DIFFICULTES, DIFFICULTE_DEFAUT, type Difficulte } from '../jeu/niveauxDifficulte';
+import { progressionNeuve, type ProgressionJeux } from '../jeux/commun/progression';
 import { NUMEROS_CORDES, type NumeroCorde, type Position } from '../music/manche';
 import type { Notation } from '../music/notation';
 import { A4_DEFAUT_HZ } from '../music/notes';
@@ -13,8 +14,9 @@ import { A4_DEFAUT_HZ } from '../music/notes';
  * mode 2 (`avancement[2]`), et le réglage `afficherNotes` disparaît (il donnerait la réponse).
  * Version 4 : le jeu du mode 1 a un niveau et des notes par difficulté (`jeu.niveaux`), à la place du `niveau` et des
  * `positions` communs (le facile ne tire que des notes naturelles).
+ * Version 5 : les trois jeux du mode 1 (`jeux`) ; `jeu` reste celui de « Notes qui tombent ».
  */
-export const VERSION_SCHEMA = 4;
+export const VERSION_SCHEMA = 5;
 export const MODES: readonly Mode[] = [1, 2];
 
 export type Mode = 1 | 2;
@@ -91,6 +93,8 @@ export interface Progression {
   /** Avancement dans les 7 niveaux du mode 2 (le mode 1 a son jeu, `jeu`). */
   avancement: { 2: AvancementMode };
   jeu: ProgressionJeu;
+  /** Duel, course et constellations (spec §5.1). */
+  jeux: ProgressionJeux;
   statistiques: Statistique[];
   reglages: Reglages;
 }
@@ -142,6 +146,7 @@ export function progressionInitiale(): Progression {
     version: VERSION_SCHEMA,
     avancement: { 2: avancementInitial() },
     jeu: jeuInitial(),
+    jeux: progressionNeuve(),
     statistiques: [],
     reglages: { ...REGLAGES_DEFAUT },
   };

@@ -7,6 +7,7 @@ import {
   estDifficulte,
   type Difficulte,
 } from '../jeu/niveauxDifficulte';
+import { lireProgressionJeux } from '../jeux/commun/progression';
 import { estCase, estNumeroCorde, type Position } from '../music/manche';
 import { NOTATIONS } from '../music/notation';
 import { bornerA4 } from '../music/notes';
@@ -170,15 +171,17 @@ function lireJeu(valeur: unknown): ProgressionJeu {
  * Ramène des données lues (stockage ou import) au schéma courant : validation et valeurs par défaut pour les champs
  * manquants ou invalides. Les versions 1 (niveau commun aux deux modes) et 2 (quiz du mode 1 à 7 niveaux) sont
  * converties : le jeu du mode 1 commence aux cordes à vide, les statistiques sont gardées. La version 3 (niveau du jeu
- * commun aux difficultés) aussi : voir `lireJeu`.
+ * commun aux difficultés) aussi : voir `lireJeu`. Jusqu'à la version 4, sans
+ * les trois jeux (`jeux`) : ils commencent à zéro.
  * Renvoie null si les données ne sont pas une progression connue.
  */
 export function migrer(donnees: unknown): Progression | null {
-  if (!estObjet(donnees) || ![1, 2, 3, VERSION_SCHEMA].includes(donnees.version as number)) return null;
+  if (!estObjet(donnees) || ![1, 2, 3, 4, VERSION_SCHEMA].includes(donnees.version as number)) return null;
   return {
     version: VERSION_SCHEMA,
     avancement: lireAvancement(donnees),
     jeu: lireJeu(donnees.jeu),
+    jeux: lireProgressionJeux(donnees.jeux),
     statistiques: Array.isArray(donnees.statistiques)
       ? donnees.statistiques.filter(estStatistique).map((s) => ({ ...s }))
       : [],

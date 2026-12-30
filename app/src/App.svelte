@@ -1,8 +1,10 @@
 <script lang="ts">
   import { EtatApp } from './etat.svelte';
+  import { COMBATS } from './jeux/duel/regles';
   import type { Stockage } from './progression/stockage';
   import Accordeur from './ui/ecrans/Accordeur.svelte';
   import Accueil, { type Destination } from './ui/ecrans/Accueil.svelte';
+  import Jeux from './ui/ecrans/Jeux.svelte';
   import Mode1 from './ui/ecrans/Mode1.svelte';
   import Mode2 from './ui/ecrans/Mode2.svelte';
   import Reglages from './ui/ecrans/Reglages.svelte';
@@ -19,14 +21,16 @@
   const etat = new EtatApp(stockage);
 
   // Routage simple entre écrans (spec §7).
-  type Ecran = 'accueil' | Destination;
+  type Ecran = 'accueil' | 'chute' | Destination;
   let ecran = $state<Ecran>('accueil');
   const accueil = () => (ecran = 'accueil');
 </script>
 
 <main>
   {#if ecran === 'mode1'}
-    <Mode1 {etat} onQuitter={accueil} />
+    <Jeux {etat} onQuitter={accueil} onChute={() => (ecran = 'chute')} />
+  {:else if ecran === 'chute'}
+    <Mode1 {etat} onQuitter={() => (ecran = 'mode1')} />
   {:else if ecran === 'mode2'}
     <Mode2 {etat} onQuitter={accueil} />
   {:else if ecran === 'accordeur'}
@@ -37,11 +41,8 @@
     <Reglages {etat} onQuitter={accueil} />
   {:else}
     <Accueil
-      niveaux={{
-        1: etat.progression.jeu.niveaux[etat.progression.jeu.difficulte].niveau,
-        2: etat.progression.avancement[2].niveauAtteint,
-      }}
-      difficulteMode1={etat.progression.jeu.difficulte}
+      gardiens={COMBATS.filter((c) => etat.progression.jeux.duel[c.id]).length}
+      niveauMode2={etat.progression.avancement[2].niveauAtteint}
       onAller={(d) => (ecran = d)}
     />
   {/if}

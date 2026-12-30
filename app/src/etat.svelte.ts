@@ -7,6 +7,8 @@ import {
   type ProgressionJeu,
   type Reglages,
 } from './progression/modele';
+import { ajouterPartieJeux, chargerJournalJeux, type PartieJeu } from './jeux/commun/journal';
+import type { ProgressionJeux } from './jeux/commun/progression';
 import type { PartieJournal } from './jeu/journal';
 import { ajouterPartie, chargerJournal } from './jeu/stockage';
 import { avancerNiveau } from './progression/niveaux';
@@ -47,6 +49,21 @@ export class EtatApp {
   sauverJeu(jeu: ProgressionJeu): void {
     this.progression = { ...this.progression, jeu: $state.snapshot(jeu) as ProgressionJeu };
     this.sauver();
+  }
+
+  /** Enregistre la progression des trois jeux du mode 1. */
+  sauverJeux(jeux: ProgressionJeux): void {
+    this.progression = { ...this.progression, jeux: structuredClone(jeux) };
+    this.sauver();
+  }
+
+  /** Parties du journal des trois jeux, de la plus ancienne à la plus récente. */
+  journalJeux(): PartieJeu[] {
+    return chargerJournalJeux(this.stockage);
+  }
+
+  ajouterAuJournalJeux(partie: PartieJeu): boolean {
+    return ajouterPartieJeux(this.stockage, partie);
   }
 
   /** Parties du journal du mode 1, de la plus ancienne à la plus récente (à part de la progression). */
