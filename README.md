@@ -14,6 +14,7 @@ Le projet commence par un POC qui vérifie qu'un navigateur peut détecter de fa
 | [`docs/specs-app-apprentissage-manche.md`](docs/specs-app-apprentissage-manche.md) | Spécifications de l'application (version 2.7) |
 | [`docs/revue-specs-app.md`](docs/revue-specs-app.md) | Revue des spécifications de l'application au regard du POC, décisions |
 | [`poc-chute/`](poc-chute/) | POC du jeu « Notes qui tombent » (Svelte, TypeScript, Vite), futur mode 3 |
+| [`poc-jeux/`](poc-jeux/) | POC « Trois jeux » : duel, course et constellations (TypeScript, Vite, canvas) |
 | [`docs/specs-poc-chute.md`](docs/specs-poc-chute.md) | Spécifications du POC « Notes qui tombent » |
 
 ## Démo en ligne

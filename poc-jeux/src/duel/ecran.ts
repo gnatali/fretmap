@@ -1,0 +1,298 @@
+// Écrans du duel : carte des trois mondes, combat, résultat.
+import { apprendre, poidsTirage } from '../commun/maitrise';
+import { finirPartie } from '../commun/progression';
+import { animer, creerGrille } from '../commun/grille';
+import {
+  boutonIcone,
+  boutonSon,
+  h,
+  icone,
+  lancerBoucle,
+  nomDouble,
+  ouvrirPause,
+  rangeeEtoiles,
+  type App,
+  type Ecran,
+} from '../commun/ui';
+import { NOMS_FRANCAIS } from '../music/notation';
+import { noteDePosition, type Position } from '../music/manche';
+import { COEURS, COMBATS, Duel, MONDES, combatOuvert, type Combat, type EvenementDuel } from './regles';
+import { SceneDuel, teinter } from './scene';
+import { dessinerDecor } from './decor';
+import { dessinerMonstre } from './sprites';
+
+const francais = (p: Position) => NOMS_FRANCAIS[noteDePosition(p).nom];
+
+export const ecranDuel: Ecran = (racine, app) => {
+  let fermer = () => {};
+  let dieses = false;
+  const carte = () => {
+    fermer();
+    fermer = () => {};
+    racine.className = 'ecran duel';
+    const { duel } = app.progression;
+    const cle = (c: Combat) => c.id + (dieses ? '#' : '');
+    racine.replaceChildren(
+      h(
+        'header',
+        { class: 'barre' },
+        boutonIcone('retour', 'Accueil', app.accueil),
+        h('h1', {}, 'Les Gardiens du manche'),
+        boutonSon(app),
+      ),
+      h(
+        'p',
+        { class: 'intro' },
+        'Un monstre réclame une note : touche sa case pour lancer le sort. Plus tu es rapide, plus il a mal.',
+      ),
+      h(
+        'div',
+        { class: 'bascule', role: 'group', 'aria-label': 'Notes' },
+        ...[false, true].map((d) =>
+          h(
+            'button',
+            { type: 'button', 'aria-pressed': String(d === dieses), onclick: () => ((dieses = d), carte()) },
+            d ? 'Avec les dièses' : 'Notes naturelles',
+          ),
+        ),
+      ),
+      ...MONDES.map((monde, m) => {
+        const fond = dessinerDecor(m, 137, 56);
+        fond.className = 'fond';
+        return h(
+          'section',
+          { class: 'monde' },
+          fond,
+          h('h2', {}, monde.nom, h('small', {}, `cases ${monde.caseMin} à ${monde.caseMax}`)),
+          h(
+            'div',
+            { class: 'combats' },
+            ...COMBATS.map((c, i) => ({ c, i }))
+              .filter(({ c }) => c.monde === m)
+              .map(({ c, i }) => {
+                const ouvert = combatOuvert(i, duel, dieses);
+                const image = teinter(dessinerMonstre(c.monstre), c.teinte);
+                return h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: `combat${c.boss ? ' boss' : ''}`,
+                    disabled: !ouvert,
+                    'aria-label': ouvert ? `Combattre ${c.nom}` : `${c.nom}, verrouillé`,
+                    onclick: () => combat(c),
+                  },
+                  image,
+                  ouvert ? rangeeEtoiles(duel[cle(c)] ?? 0) : icone('cadenas'),
+                );
+              }),
+          ),
+        );
+      }),
+    );
+    racine.scrollTop = 0;
+  };
+
+  const combat = (c: Combat) => {
+    fermer();
+    app.sons.reveiller();
+    fermer = lancerCombat(racine, app, c, dieses, carte, combat);
+  };
+  carte();
+  return () => fermer();
+};
+
+function lancerCombat(
+  racine: HTMLElement,
+  app: App,
+  combat: Combat,
+  dieses: boolean,
+  carte: () => void,
+  rejouer: (c: Combat) => void,
+): () => void {
+  const { sons, progression } = app;
+  const monde = MONDES[combat.monde]!;
+  const canvas = h('canvas', { class: 'scene', 'aria-hidden': 'true' });
+  const coeurs = h('span', { class: 'coeurs', role: 'img' });
+  const vie = h('i');
+  const temps = h('i');
+  const serie = h('span', { class: 'serie' });
+  const demande = h('div', { class: 'demande', 'aria-live': 'polite' });
+  const jauge = h('div', { class: 'temps' }, temps);
+  const grille = creerGrille(monde.caseMin, monde.caseMax, (p) => {
+    if (!boucle.pause) traiter(jeu.toucher(p, boucle.t));
+  });
+  const scene = new SceneDuel(canvas, combat);
+  const manquees = new Map<string, Position>();
+  let erreurSurNote = false;
+  let finMs = Infinity;
+  let bilan: Extract<EvenementDuel, { type: 'fin' }> | null = null;
+
+  const boucle = lancerBoucle((t, dt) => {
+    if (!boucle.pause) {
+      traiter(jeu.avancer(t));
+      if (t >= finMs) {
+        finMs = Infinity;
+        conclure();
+      }
+    }
+    const reste = jeu.tempsRestant(t);
+    temps.style.transform = `scaleX(${reste})`;
+    jauge.classList.toggle('urgent', reste < 0.35);
+    scene.solo = jeu.enSolo && !jeu.terminee;
+    scene.dessiner(t, dt);
+  });
+  const jeu = new Duel(combat, dieses, 700, (p) => poidsTirage(progression.maitrise, 'placer', p, Date.now()));
+  const memoriser = (p: Position, juste: boolean, rapide: boolean) =>
+    apprendre(progression.maitrise, 'placer', p, { juste, rapide }, Date.now());
+
+  const peindreEtat = () => {
+    coeurs.replaceChildren(
+      ...Array.from({ length: COEURS }, (_, i) => {
+        const c = icone('coeur', true);
+        if (i >= jeu.coeurs) c.classList.add('perdu');
+        return c;
+      }),
+    );
+    coeurs.setAttribute('aria-label', `${jeu.coeurs} vies`);
+    vie.style.transform = `scaleX(${jeu.pv / combat.pv})`;
+    serie.textContent = jeu.serie >= 2 ? (jeu.enSolo ? `Solo ! ×${jeu.serie}` : `Série ×${jeu.serie}`) : '';
+    serie.classList.toggle('solo', jeu.enSolo);
+  };
+  const viser = () => {
+    const p = jeu.attendue;
+    grille.corde(p?.corde ?? null);
+    for (const b of grille.toutes) {
+      b.classList.remove('aide');
+      delete b.dataset.bonne;
+    }
+    if (p) grille.case(p).dataset.bonne = '';
+  };
+  const peindreDemande = () => {
+    if (!jeu.question) return;
+    demande.className = `demande${jeu.question.length > 1 ? ' riff' : ''}`;
+    demande.replaceChildren(
+      ...jeu.question.map((p, i) =>
+        h(
+          'span',
+          { class: `note${i < jeu.rang ? ' faite' : i === jeu.rang ? ' courante' : ''}` },
+          nomDouble(noteDePosition(p).nom),
+          h('em', {}, `corde ${p.corde}`),
+        ),
+      ),
+    );
+  };
+  const etiqueter = (p: Position, classe: string, ms: number) => {
+    const b = grille.case(p);
+    b.replaceChildren(h('span', {}, francais(p)));
+    animer(b, classe, ms);
+    setTimeout(() => {
+      if (!b.classList.contains(classe)) b.replaceChildren();
+    }, ms + 20);
+  };
+
+  const traiter = (evenements: EvenementDuel[]) => {
+    for (const e of evenements) {
+      if (e.type === 'question') {
+        erreurSurNote = false;
+        peindreDemande();
+        viser();
+      } else if (e.type === 'touche') {
+        if (e.propre) memoriser(e.position, true, e.critique);
+        sons.note(noteDePosition(e.position).midi);
+        sons.sort(e.critique);
+        etiqueter(e.position, 'juste', 600);
+        scene.sort(e.degats, e.critique, jeu.pv === 0);
+        erreurSurNote = false;
+        peindreDemande();
+        viser();
+      } else if (e.type === 'erreur') {
+        const attendue = jeu.attendue!;
+        if (!erreurSurNote) memoriser(attendue, false, false);
+        erreurSurNote = true;
+        manquees.set(`${attendue.corde}-${attendue.case}`, attendue);
+        sons.erreur();
+        etiqueter(e.position, 'faux', 900);
+        if (e.aide) grille.case(attendue).classList.add('aide');
+      } else if (e.type === 'attaque') {
+        if (!erreurSurNote) memoriser(e.solution, false, false);
+        manquees.set(`${e.solution.corde}-${e.solution.case}`, e.solution);
+        scene.frapper();
+        setTimeout(() => sons.coup(), 250);
+        viser();
+        etiqueter(e.solution, 'solution', 2000);
+        demande.className = 'demande rate';
+        demande.replaceChildren(h('span', {}, `${francais(e.solution)} était à la case ${e.solution.case}`));
+      } else {
+        bilan = e;
+        scene.ko = !e.victoire;
+        finMs = boucle.t + 1500;
+        viser();
+        demande.replaceChildren();
+      }
+    }
+    if (evenements.length > 0) peindreEtat();
+  };
+
+  const conclure = () => {
+    const { victoire, etoiles } = bilan!;
+    const cle = combat.id + (dieses ? '#' : '');
+    const avant = progression.duel[cle] ?? 0;
+    const points = jeu.justes * 10 + etoiles * 50 + (combat.boss && victoire ? 100 : 0);
+    progression.duel[cle] = Math.max(avant, etoiles);
+    const jour = finirPartie(progression, 'duel', points, new Date());
+    app.sauver();
+    if (victoire) sons.accord([52, 59, 64, 68, 71, 76]);
+    const suivant = COMBATS[COMBATS.indexOf(combat) + 1];
+    racine.append(
+      h(
+        'div',
+        { class: 'voile', role: 'dialog', 'aria-label': 'Résultat' },
+        h('h2', {}, victoire ? `${combat.nom} est vaincu !` : `${combat.nom} a gagné…`),
+        victoire && rangeeEtoiles(etoiles),
+        h('p', {}, `${jeu.justes} notes justes, meilleure série ${jeu.meilleureSerie}, +${points} points`),
+        manquees.size > 0 &&
+          h(
+            'p',
+            { class: 'revoir' },
+            'À revoir : ',
+            [...manquees.values()]
+              .slice(0, 5)
+              .map((p) => `${francais(p)} (corde ${p.corde}, case ${p.case})`)
+              .join(', '),
+          ),
+        jour.defiReussi && h('p', { class: 'defi' }, 'Défi du jour réussi !'),
+        victoire &&
+          suivant &&
+          h('button', { type: 'button', class: 'action', onclick: () => rejouer(suivant) }, `Affronter ${suivant.nom}`),
+        h(
+          'button',
+          { type: 'button', class: `action${victoire ? ' discrete' : ''}`, onclick: () => rejouer(combat) },
+          victoire ? 'Rejouer' : 'Prendre sa revanche',
+        ),
+        h('button', { type: 'button', class: 'action discrete', onclick: carte }, 'Retour à la carte'),
+      ),
+    );
+    racine.querySelector<HTMLButtonElement>('.voile .action')?.focus();
+  };
+
+  racine.className = 'ecran duel en-jeu';
+  racine.replaceChildren(
+    h(
+      'div',
+      { class: 'arene' },
+      canvas,
+      h(
+        'div',
+        { class: 'haut' },
+        boutonIcone('pause', 'Pause', () => ouvrirPause(racine, boucle, carte)),
+        coeurs,
+        serie,
+      ),
+      h('div', { class: 'ennemi' }, h('span', {}, combat.nom), h('div', { class: 'vie' }, vie)),
+    ),
+    h('div', { class: 'commande' }, demande, jauge),
+    grille.el,
+  );
+  peindreEtat();
+  return () => boucle.arreter();
+}

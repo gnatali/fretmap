@@ -1,0 +1,1030 @@
+/* Base commune aux trois jeux. Chaque jeu a son monde (couleurs, police) sous sa classe. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  color-scheme: dark;
+  background: #1b0c0b;
+  color: #f7ecd6;
+  font:
+    16px/1.45 Lexend,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+#app {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  min-height: 100%;
+  margin: 0 auto;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  line-height: 1.08;
+  text-wrap: balance;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.icone {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.icone.pleine {
+  fill: currentColor;
+}
+.rond {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+}
+.barre,
+.haut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.barre h1 {
+  flex: 1;
+}
+.nom-note {
+  display: inline-grid;
+  justify-items: center;
+  line-height: 1;
+}
+.nom-note small {
+  font-size: 0.55em;
+  opacity: 0.75;
+}
+.etoiles {
+  display: inline-flex;
+  gap: 2px;
+}
+.etoiles .icone {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+  color: rgb(255 255 255 / 0.2);
+}
+.etoiles .gagnee {
+  color: #ffd23f;
+}
+.en-jeu {
+  position: absolute !important;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  touch-action: manipulation;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: rgb(10 6 24 / 0.86);
+  animation: paraitre 0.25s;
+}
+.voile.opaque {
+  background: #120a22;
+}
+.voile h2 {
+  font-size: 34px;
+}
+.voile p {
+  max-width: 34ch;
+}
+.voile .etoiles .icone {
+  width: 52px;
+  height: 52px;
+}
+.voile .gagnee {
+  animation: sauter 0.5s backwards;
+}
+.voile .gagnee:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.voile .gagnee:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.voile .defi {
+  color: #ffd23f;
+  font-weight: 700;
+}
+.action {
+  width: min(100%, 320px);
+  min-height: 54px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 18px;
+}
+@keyframes paraitre {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sauter {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+}
+@keyframes trembler {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+@keyframes pulser {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Accueil : palissandre et nacre. */
+.accueil {
+  padding: 14px 16px 32px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 64px, rgb(247 236 214 / 0.07) 64px 66px),
+    linear-gradient(#43201a, #2a1210 60%, #1b0c0b);
+}
+.accueil h1 {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+}
+.joueur {
+  padding: 8px 0 18px;
+}
+.joueur p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.joueur p span {
+  font-size: 14px;
+  color: #dcc6a4;
+}
+.jauge {
+  height: 10px;
+  margin: 6px 0 10px;
+  border-radius: 5px;
+  background: #1b0c0b;
+  overflow: hidden;
+}
+.jauge i {
+  display: block;
+  height: 100%;
+  background: #ff7a4d;
+  transform-origin: left;
+}
+.accueil nav {
+  display: grid;
+  gap: 14px;
+}
+.affiche {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  text-align: left;
+  color: #fff;
+  box-shadow: 0 8px 0 #120707;
+  transition: transform 0.1s;
+}
+.affiche:active {
+  transform: translateY(5px);
+}
+.affiche canvas {
+  display: block;
+  width: 100%;
+  height: 146px;
+}
+.affiche.duel canvas {
+  image-rendering: pixelated;
+}
+.affiche .texte {
+  display: grid;
+  padding: 9px 16px 12px;
+}
+.affiche.duel {
+  background: #0e0816;
+}
+.affiche.route {
+  background: #12052e;
+}
+.affiche.ciel {
+  background: #121338;
+}
+.affiche strong {
+  font-size: 25px;
+  line-height: 1.1;
+}
+.affiche small {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.affiche.duel strong {
+  font-family: 'Pixelify Sans', monospace;
+}
+.affiche.route strong {
+  font-family: Audiowide, sans-serif;
+  font-weight: 400;
+}
+.affiche.ciel strong {
+  font-family: 'Cormorant Upright', serif;
+  font-size: 32px;
+  font-weight: 600;
+}
+.fait {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 20px;
+  font-size: 13px;
+  background: #f7ecd6;
+  color: #2a1210;
+}
+.fait .icone {
+  width: 18px;
+  height: 18px;
+}
+.savoir {
+  margin-top: 30px;
+}
+.savoir h2 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.savoir > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.carte-manche {
+  display: grid;
+  grid-template-columns: 22px repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  font-size: 13px;
+}
+.carte-manche .num {
+  align-self: center;
+  color: #dcc6a4;
+}
+.carte-manche i {
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 13px;
+  background: color-mix(in srgb, #ff7a4d calc(var(--part) * 100%), #4a2820);
+}
+.carte-manche .su {
+  color: #1b0c0b;
+}
+.carte-manche i:nth-child(-n + 7) {
+  border-bottom: 3px solid #f7ecd6;
+}
+.legende {
+  font-size: 14px;
+  color: #dcc6a4;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.legende strong {
+  font-size: 44px;
+  line-height: 1;
+  color: #f7ecd6;
+}
+
+/* Duel : pixel art. */
+.duel {
+  background: #21162f;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 18px;
+}
+.ecran.duel:not(.en-jeu) {
+  padding: 14px 16px 32px;
+}
+.duel h1 {
+  font-size: 27px;
+}
+.duel .intro {
+  margin: 12px 0;
+}
+.duel .action,
+.route .action,
+.ciel .action {
+  font-family: inherit;
+}
+.duel .action {
+  border-radius: 0;
+  background: #ffc83d;
+  color: #21162f;
+  box-shadow:
+    inset 0 -5px 0 #d98a1f,
+    0 0 0 3px #0e0816;
+}
+.duel .action.discrete {
+  background: #4b3a63;
+  color: #fff6e0;
+  box-shadow:
+    inset 0 -5px 0 #352748,
+    0 0 0 3px #0e0816;
+}
+.bascule {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #0e0816;
+  padding: 4px;
+  margin-bottom: 16px;
+}
+.bascule button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+}
+.bascule [aria-pressed='true'] {
+  background: #ffc83d;
+  color: #21162f;
+}
+.monde {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 10px 10px 12px;
+  box-shadow: 0 0 0 3px #0e0816;
+  overflow: hidden;
+}
+.monde .fond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.monde h2,
+.combats {
+  position: relative;
+}
+.monde h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin: -10px -10px 10px;
+  padding: 7px 12px;
+  background: #0e0816cc;
+  font-size: 21px;
+}
+.monde h2 small {
+  font-size: 16px;
+  font-weight: 400;
+}
+.combats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr);
+  gap: 8px;
+}
+.combat {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 6px;
+  height: 118px;
+  padding: 6px 2px 8px;
+  border: 0;
+  background: #0e081699;
+}
+.combat canvas {
+  max-width: 92%;
+  height: 66px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.combat.boss canvas {
+  height: 80px;
+}
+.combat:not(:disabled) {
+  box-shadow: inset 0 0 0 3px #ffc83d;
+}
+.combat:disabled canvas {
+  filter: brightness(0) opacity(0.65);
+}
+.arene {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 190px;
+  overflow: hidden;
+}
+.duel .haut {
+  position: absolute;
+  inset: 8px 8px auto;
+}
+.coeurs {
+  display: flex;
+  color: #ff3b5c;
+}
+.coeurs .icone,
+.boucliers .icone,
+.souffles .icone {
+  width: 26px;
+  height: 26px;
+  stroke: rgb(0 0 0 / 0.5);
+  stroke-width: 1.5;
+}
+.perdu {
+  color: rgb(0 0 0 / 0.45);
+}
+.serie {
+  position: absolute;
+  top: 48px;
+  left: 6px;
+  font-size: 22px;
+  font-weight: 700;
+  text-shadow: 0 3px 0 #0e0816;
+}
+.serie.solo {
+  color: #ffc83d;
+}
+.ennemi {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  width: 47%;
+  font-weight: 700;
+  text-align: right;
+  text-shadow: 0 2px 0 #0e0816;
+}
+.vie {
+  height: 14px;
+  padding: 3px;
+  background: #0e0816;
+}
+.vie i,
+.temps i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: #6fe06a;
+  transition: transform 0.25s;
+}
+.commande {
+  background: #0e0816;
+}
+.demande {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  height: 74px;
+  font-size: 20px;
+}
+.demande .note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.demande .nom-note {
+  font-size: 42px;
+  grid-auto-flow: column;
+  align-items: baseline;
+  gap: 8px;
+}
+.demande em {
+  font-style: normal;
+  font-size: 24px;
+  color: #ffc83d;
+}
+.demande.riff .note {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 4px 10px;
+  opacity: 0.55;
+}
+.demande.riff .nom-note {
+  font-size: 30px;
+}
+.demande.riff em {
+  font-size: 17px;
+}
+.demande.riff .courante {
+  opacity: 1;
+  box-shadow: 0 0 0 3px #ffc83d;
+}
+.demande.riff .faite {
+  opacity: 0.25;
+  text-decoration: line-through;
+}
+.demande.rate {
+  color: #ff8a8a;
+  font-size: 22px;
+}
+.temps {
+  height: 10px;
+  background: #35274a;
+}
+.temps i {
+  background: #7df0ff;
+  transition: none;
+}
+.temps.urgent i {
+  background: #ff3b5c;
+}
+.grille {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px repeat(6, minmax(0, 1fr));
+  grid-template-rows: 24px repeat(var(--rangees), 1fr);
+}
+.grille .tete,
+.grille .numero {
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+.duel .grille {
+  height: min(50vh, 400px);
+  padding-bottom: 6px;
+  background: #5a2f22 linear-gradient(90deg, #4a2419, #6b3a28 50%, #4a2419);
+}
+.duel .coin,
+.duel .tete,
+.duel .numero {
+  background: #21162f;
+}
+.duel .repere {
+  color: #ffc83d;
+}
+.duel .tete.visee {
+  background: #ffc83d;
+  color: #21162f;
+}
+.duel .case {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-bottom: 4px solid #b9b2c6;
+  background: linear-gradient(#d9c9a0, #d9c9a0) center / 3px 100% no-repeat;
+}
+.duel .case.vide {
+  border-bottom: 9px solid #f7ecd6;
+  background-color: #21162f;
+}
+.duel .case.visee {
+  background-color: rgb(255 200 61 / 0.2);
+  background-size: 4px 100%;
+}
+.case span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: auto;
+  width: 46px;
+  height: 36px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.duel .case span {
+  color: #0e0816;
+  font-size: 21px;
+}
+.duel .juste span {
+  background: #6fe06a;
+  animation: sauter 0.25s;
+}
+.duel .faux span {
+  background: #ff5b6e;
+  animation: trembler 0.3s;
+}
+.duel .solution span {
+  background: #ffc83d;
+  animation: pulser 0.5s 4;
+}
+.duel .aide {
+  box-shadow: inset 0 0 0 4px #ffc83d;
+  animation: pulser 0.6s infinite;
+}
+
+/* Chiffres et phrases en Lexend : dans la police en pixels, 5 se lit S et 2 se lit 8. */
+.duel .tete,
+.duel .numero,
+.duel .demande,
+.duel .serie,
+.duel p,
+.duel small,
+.duel .bascule {
+  font-family: Lexend, sans-serif;
+}
+.duel .demande .nom-note b {
+  font-family: 'Pixelify Sans', monospace;
+}
+.duel p,
+.duel small,
+.duel .bascule {
+  font-size: 16px;
+}
+
+/* Course : néon. */
+.route {
+  background: #12052e;
+  font-family: Audiowide, sans-serif;
+}
+.route.depart {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px 24px;
+  overflow: auto;
+}
+.route.depart > :not(.scene) {
+  position: relative;
+}
+.route h1 {
+  font-size: 32px;
+  font-weight: 400;
+}
+.panneau {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.panneau .intro {
+  margin-top: 10px;
+  font-family: Lexend, sans-serif;
+  text-shadow: 0 1px 6px #14063a;
+}
+.panneau .record + .action,
+.panneau .intro + .action {
+  margin-top: auto;
+}
+.route .action.discrete {
+  background: #12052e;
+}
+.route .record,
+.route .grand {
+  color: #ffd23f;
+}
+.route .grand {
+  font-size: 56px;
+  line-height: 1;
+}
+.route .action {
+  background: #ff4fd0;
+  color: #1a0530;
+  border-radius: 30px;
+}
+.route .action.discrete {
+  color: #27e8ff;
+  box-shadow: inset 0 0 0 2px #27e8ff;
+}
+.route .voile h2 {
+  font-weight: 400;
+}
+.route .voile p:not(.grand) {
+  font-family: Lexend, sans-serif;
+}
+.route .haut {
+  position: relative;
+  padding: 8px 12px 0;
+}
+.route .score {
+  font-size: 25px;
+  font-weight: 400;
+}
+.multi {
+  padding: 1px 10px;
+  border-radius: 20px;
+  background: #27e8ff;
+  color: #12052e;
+}
+.multi[data-n='1'] {
+  opacity: 0.35;
+}
+.multi[data-n='3'] {
+  background: #ff4fd0;
+}
+.multi[data-n='4'] {
+  background: #ffd23f;
+}
+.boucliers {
+  display: flex;
+  margin-left: auto;
+  color: #27e8ff;
+}
+.secteur {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+}
+.secteur i {
+  display: block;
+  height: 100%;
+  background: #ffd23f;
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.annonce {
+  position: absolute;
+  top: calc(66px + min(30%, 260px) + 22px);
+  inset-inline: 0;
+  text-align: center;
+  font-size: 19px;
+  text-shadow: 0 0 8px #000;
+}
+.voies {
+  position: absolute;
+  inset: 47% 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 10px 14px;
+}
+.voie {
+  display: flex;
+  align-items: flex-end;
+  border: 0;
+  padding: 0;
+  background: none;
+  outline-offset: -4px;
+}
+.voie .nom-note {
+  width: 100%;
+  height: 84px;
+  align-content: center;
+  gap: 4px;
+  border-radius: 18px;
+  font-size: 30px;
+  color: #fff;
+  background: rgb(10 5 40 / 0.9);
+  box-shadow:
+    inset 0 0 0 3px var(--neon),
+    0 0 16px var(--neon);
+}
+.voie b {
+  font-weight: 400;
+}
+.voie.choisie .nom-note {
+  background: var(--neon);
+  color: #12052e;
+}
+.voie.montree .nom-note {
+  animation: pulser 0.6s infinite;
+}
+
+/* Constellations : nuit. */
+.ciel {
+  background: #0a1036;
+}
+.ciel h1,
+.ciel h2 {
+  font-family: 'Cormorant Upright', serif;
+  font-size: 38px;
+  font-weight: 600;
+}
+.album {
+  padding: 14px 16px 90px;
+}
+.album > :not(.scene) {
+  position: relative;
+}
+.album .intro {
+  margin: 8px 0 16px;
+}
+.grille-album {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.constellation {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 4px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(8 12 48 / 0.62);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--teinte) 60%, transparent);
+}
+.constellation.neuve {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.16);
+}
+.constellation:disabled {
+  opacity: 0.5;
+}
+.constellation.palie {
+  animation: pulser 2.4s infinite;
+}
+.vignette {
+  width: 100%;
+  max-width: 110px;
+  height: auto;
+}
+.constellation .nom-note {
+  grid-auto-flow: column;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 22px;
+}
+.note-bas {
+  margin-top: 14px;
+  font-size: 14px;
+  text-align: center;
+}
+.ciel .action {
+  background: #ffd98a;
+  color: #171a48;
+  border-radius: 28px;
+}
+.ciel .action.discrete {
+  background: none;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.6);
+}
+.ciel .voile {
+  background: rgb(8 10 42 / 0.88);
+}
+.ciel .voile.bas {
+  justify-content: flex-end;
+  background: linear-gradient(transparent 20%, rgb(8 10 42 / 0.94) 58%);
+}
+.ciel .voile.opaque {
+  background: #0a1036;
+}
+.ciel .haut {
+  position: relative;
+  padding: 8px 12px 0;
+}
+.ciel .haut h1 {
+  flex: 1;
+  font-size: 30px;
+  text-align: center;
+}
+.ciel .haut small {
+  margin-left: 6px;
+  font-size: 0.7em;
+  opacity: 0.75;
+}
+.souffles {
+  display: flex;
+  color: #ffd98a;
+}
+.souffles .icone {
+  width: 20px;
+}
+.reste {
+  position: relative;
+  text-align: center;
+  font-size: 15px;
+  height: 24px;
+}
+.conseil {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 6px;
+  padding: 0 16px;
+  text-align: center;
+  font-size: 14px;
+  text-shadow: 0 1px 4px #000;
+}
+.ciel .grille {
+  flex: 1;
+  margin: 0 12px 48px 4px;
+}
+.ciel .tete,
+.ciel .numero {
+  color: #c4ccff;
+}
+.ciel .repere {
+  color: #ffd98a;
+}
+.ciel .case {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid rgb(190 200 255 / 0.22);
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.95) 0 2px, transparent 3px),
+    linear-gradient(rgb(190 200 255 / 0.3), rgb(190 200 255 / 0.3)) center / 1px 100% no-repeat;
+}
+.ciel .case.vide {
+  border-bottom: 3px solid rgb(255 255 255 / 0.75);
+}
+.ciel .case span {
+  font-size: 14px;
+}
+.ciel .allumee span {
+  left: 36px;
+  color: var(--teinte);
+  text-shadow: 0 0 5px #000;
+}
+.ciel .faux span,
+.ciel .manquee span {
+  width: 38px;
+  height: 28px;
+  border-radius: 14px;
+  background: #d8385e;
+  color: #fff;
+}
+.ciel .faux span {
+  animation: trembler 0.3s;
+}
+.ciel .aide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--teinte);
+  animation: pulser 0.65s 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
