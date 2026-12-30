@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import { COMBATS } from '../../jeux/duel/regles';
+  import { installation } from '../../installation.svelte';
   import { TEXTES } from '../textes';
 
   interface Props {
@@ -39,6 +40,14 @@
   </ul>
 </nav>
 
+{#if installation.possible}
+  <p class="installer">
+    <button type="button" class="principal" onclick={() => void installation.installer()}>
+      {TEXTES.installation.bouton}
+    </button>
+  </p>
+{/if}
+
 <p class="poc"><a href="./poc/">{TEXTES.lienPoc}</a></p>
 
 <style>
@@ -64,7 +73,7 @@
     display: grid;
     gap: 0.75rem;
   }
-  button {
+  nav button {
     width: 100%;
     min-height: 44px;
     display: grid;
@@ -85,6 +94,12 @@
   .description {
     color: var(--discret);
     font-size: 0.9375rem;
+  }
+  .installer {
+    margin: 1.5rem 0 0;
+  }
+  .installer button {
+    width: 100%;
   }
   .poc {
     margin-top: 1.5rem;

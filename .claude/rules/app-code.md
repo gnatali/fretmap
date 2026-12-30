@@ -2,6 +2,8 @@
 paths:
   - "app/src/**"
   - "app/tests/**"
+  - "app/hors-ligne/**"
+  - "app/public/**"
 ---
 # Code de l'application
 
@@ -14,6 +16,7 @@ paths:
 - `audio/`, `music/notes.ts` et `music/accordages.ts` sont des copies du POC (seul Prettier les a reformatés). Ne les modifier que sur mesure, en le notant dans le commit.
 - TypeScript 6.0, pas 7 : `typescript-eslint` et `svelte-check` ne prennent pas encore TypeScript 7.
 - Tests dans `tests/unit/*.test.ts` (environnement node) ; un test de composant commence par `// @vitest-environment jsdom` et utilise `@testing-library/svelte`.
+- `hors-ligne/` : service worker (spec §7), complété au build par `plugin.ts` (liste des fichiers et version). Il ne répond que pour la page de l'application et ses fichiers : les POC, publiés sous la même adresse, doivent passer à côté. Absent de `npm run dev`. Icônes PNG de `public/` : tirées de `icone.svg` (la masquable a son dessin réduit à 82 %) ; les refaire si elle change.
 - Cibles tactiles d'au moins 44 px, couleurs par variables de `styles.css` (clair et sombre, contrastes AA).
 - Tests de bout en bout dans `tests/e2e/*.spec.ts` (Playwright, profil téléphone Pixel 7, sur `vite preview`). En local, lancer avec `CHROMIUM_PATH=/opt/pw-browsers/chromium` si le Chromium de `@playwright/test` n'est pas installé.
 - Avant de pousser : `npm run lint`, `npm run format:check`, `npm test`, `npm run build`, `npm run test:e2e`.

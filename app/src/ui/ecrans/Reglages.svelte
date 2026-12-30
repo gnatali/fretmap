@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte';
   import { Ecoute } from '../../ecoute.svelte';
   import type { EtatApp } from '../../etat.svelte';
+  import { installation } from '../../installation.svelte';
   import { NOTATIONS, nomAffiche, type Notation } from '../../music/notation';
   import { A4_MAX_HZ, A4_MIN_HZ, bornerA4 } from '../../music/notes';
   import { TOLERANCES, type Progression, type Tolerance } from '../../progression/modele';
@@ -208,6 +209,17 @@
   {/if}
   {#if message}
     <p class:alerte={message.erreur} role={message.erreur ? 'alert' : 'status'}>{message.texte}</p>
+  {/if}
+</section>
+
+<section>
+  <h2>{TEXTES.installation.titre}</h2>
+  {#if installation.possible}
+    <button type="button" class="principal" onclick={() => void installation.installer()}>
+      {TEXTES.installation.bouton}
+    </button>
+  {:else}
+    <p class="detail">{installation.faite ? TEXTES.installation.faite : TEXTES.installation.aide}</p>
   {/if}
 </section>
 

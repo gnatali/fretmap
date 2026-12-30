@@ -246,6 +246,14 @@ export const TEXTES = {
     reinitialisationFaite: 'Progression réinitialisée.',
     annuler: 'Annuler',
   },
+  installation: {
+    titre: 'Application',
+    bouton: 'Installer sur l’écran d’accueil',
+    faite: 'Fretmap est installée : ouvrez-la depuis l’écran d’accueil, même sans réseau.',
+    aide:
+      'Pour l’avoir sur l’écran d’accueil : menu ⋮ de Chrome, puis « Ajouter à l’écran d’accueil » ' +
+      '(sur iPhone : Partager, puis « Sur l’écran d’accueil »).',
+  },
   micro: {
     explication:
       'La page écoute votre guitare avec le micro de l’appareil. Le navigateur va demander l’autorisation ; ' +
