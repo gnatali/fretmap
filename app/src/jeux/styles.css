@@ -288,6 +288,60 @@
     width: 18px;
     height: 18px;
   }
+  .titre-site {
+    flex: 1;
+  }
+  .titre-site p {
+    font-size: 14px;
+    color: #dcc6a4;
+  }
+  .guitare {
+    margin-top: 30px;
+  }
+  .guitare h2 {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+  .guitare > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .outil {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 14px;
+    border: 0;
+    border-radius: 18px;
+    text-align: left;
+    background: #f7ecd6;
+    color: #2a1210;
+    box-shadow: 0 8px 0 #120707;
+    transition: transform 0.1s;
+  }
+  .outil:active {
+    transform: translateY(5px);
+  }
+  .outil .icone {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 4px;
+    color: #b23c14;
+  }
+  .outil strong {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .outil span {
+    font-size: 14px;
+  }
+  .savoir .action {
+    width: 100%;
+    margin-top: 18px;
+    background: #f7ecd6;
+    color: #2a1210;
+  }
   .savoir {
     margin-top: 30px;
   }

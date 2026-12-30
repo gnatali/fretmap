@@ -47,8 +47,39 @@ function peindreAffiche(jeu: Jeu, canvas: HTMLCanvasElement): void {
   ctx.drawImage(boss, Math.round(canvas.width * 0.6), sol - boss.height);
 }
 
+/** Ce que l'accueil du mode 1 montre en plus quand il sert de page d'accueil du site (POC, `?accueil=nouveau`). */
+export interface AccueilSite {
+  niveauMode2: number;
+  ouvrir(ecran: 'mode2' | 'accordeur' | 'statistiques' | 'reglages'): void;
+  /** Bouton d'installation, montré ou caché par l'application selon le navigateur. */
+  installer: HTMLElement;
+}
+
+/** Les écrans qui demandent la guitare : mode 2 et accordeur. */
+function avecGuitare(site: AccueilSite): HTMLElement {
+  const outil = (nom: 'micro' | 'diapason', titre: string, texte: string, ecran: 'mode2' | 'accordeur') =>
+    h(
+      'button',
+      { type: 'button', class: 'outil', onclick: () => site.ouvrir(ecran) },
+      icone(nom),
+      h('strong', {}, titre),
+      h('span', {}, texte),
+    );
+  return h(
+    'section',
+    { class: 'guitare' },
+    h('h2', {}, 'Avec ta guitare'),
+    h(
+      'div',
+      {},
+      outil('micro', 'Jouer les notes', `Le micro reconnaît la note jouée. Niveau ${site.niveauMode2}`, 'mode2'),
+      outil('diapason', 'Accordeur', 'Accorde tes six cordes', 'accordeur'),
+    ),
+  );
+}
+
 export const ecranAccueil =
-  (aller: (jeu: Jeu) => void): Ecran =>
+  (aller: (jeu: Jeu) => void, site: AccueilSite | null = null): Ecran =>
   (racine, app) => {
     const p = app.progression;
     const maintenant = new Date();
@@ -106,9 +137,12 @@ export const ecranAccueil =
       h(
         'header',
         { class: 'barre' },
-        boutonIcone('retour', 'Retour à l’accueil', app.quitter),
-        h('h1', {}, 'Mode 1'),
+        !site && boutonIcone('retour', 'Retour à l’accueil', app.quitter),
+        site
+          ? h('div', { class: 'titre-site' }, h('h1', {}, 'Fretmap'), h('p', {}, 'Les notes du manche, en jouant'))
+          : h('h1', {}, 'Mode 1'),
         boutonSon(app),
+        site && boutonIcone('reglages', 'Réglages', () => site.ouvrir('reglages')),
       ),
       h(
         'section',
@@ -134,6 +168,7 @@ export const ecranAccueil =
         ),
       ),
       h('nav', { 'aria-label': 'Jeux' }, ...affiches.map((a) => a.el)),
+      ...(site ? [avecGuitare(site)] : []),
       h(
         'section',
         { class: 'savoir' },
@@ -154,14 +189,21 @@ export const ecranAccueil =
             ),
           ),
         ),
+        site &&
+          h(
+            'button',
+            { type: 'button', class: 'action', onclick: () => site.ouvrir('statistiques') },
+            'Voir mes statistiques',
+          ),
       ),
     );
     racine.append(
       h(
         'section',
         { class: 'aussi' },
-        h('button', { type: 'button', class: 'action', onclick: app.ouvrirChute }, 'Notes qui tombent'),
-        h('p', {}, 'L’ancien jeu du mode 1, avec ses niveaux et ses records.'),
+        site?.installer,
+        !site && h('button', { type: 'button', class: 'action', onclick: app.ouvrirChute }, 'Notes qui tombent'),
+        !site && h('p', {}, 'L’ancien jeu du mode 1, avec ses niveaux et ses records.'),
         h(
           'button',
           { type: 'button', class: 'action', disabled: app.nombreParties() === 0, onclick: app.exporterJournal },

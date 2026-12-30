@@ -57,6 +57,24 @@ describe('accueil', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(TEXTES.titre);
   });
 
+  it('POC du nouvel accueil : les trois jeux d’abord, chaque écran reste accessible et y revient', async () => {
+    render(App, { stockage: stockageMemoire(), nouvelAccueil: true });
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Fretmap');
+    expect(screen.queryByRole('button', { name: 'Retour à l’accueil' })).toBeNull();
+    expect(screen.queryByRole('button', { name: TEXTES.mode1.titre })).toBeNull();
+    for (const [bouton, titre, sortie] of [
+      [/^Jouer les notes/, TEXTES.mode2.titre, TEXTES.arreter],
+      [/^Accordeur/, TEXTES.accordeur.titre, TEXTES.arreter],
+      ['Voir mes statistiques', TEXTES.statistiques.titre, TEXTES.retour],
+      ['Réglages', TEXTES.reglages.titre, TEXTES.retour],
+    ] as const) {
+      await fireEvent.click(await screen.findByRole('button', { name: bouton }));
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(titre);
+      await fireEvent.click(screen.getByRole('button', { name: sortie }));
+      expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Fretmap');
+    }
+  });
+
   it('statistiques : un tableau par mode', async () => {
     render(App, { stockage: stockageMemoire() });
     await fireEvent.click(screen.getByText(TEXTES.statistiques.titre, { selector: '.titre' }));

@@ -98,6 +98,19 @@ test('constellations : allumer Do, le retrouver dans l’album et le défi du jo
   await expect(page.getByText('Constellations : 1 sur 12')).toBeVisible();
 });
 
+test('POC du nouvel accueil : un jeu s’ouvre et y revient, rien ne déborde à 360 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/?accueil=nouveau');
+  await expect(page.getByRole('heading', { level: 1, name: 'Fretmap' })).toBeVisible();
+  const cadre = page.locator('.jeux');
+  expect(await cadre.evaluate((e) => e.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole('button', { name: DUEL }).click();
+  await page.getByRole('button', { name: 'Accueil' }).click();
+  await page.getByRole('button', { name: /^Accordeur/ }).click();
+  await page.getByRole('button', { name: 'Arrêter' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Fretmap' })).toBeVisible();
+});
+
 test('rien ne déborde à 360 px, et les cases restent assez grandes', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   for (const [jeu, bouton] of [

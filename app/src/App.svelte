@@ -13,9 +13,15 @@
   interface Props {
     /** Stockage de la progression ; localStorage par défaut (injectable pour les tests). */
     stockage?: Stockage | null;
+    /** POC de la nouvelle page d'accueil (l'écran des trois jeux) : adresse `?accueil=nouveau`, ou build du POC. */
+    nouvelAccueil?: boolean;
   }
 
-  let { stockage }: Props = $props();
+  let {
+    stockage,
+    nouvelAccueil = import.meta.env.VITE_ACCUEIL === 'nouveau' ||
+      new URLSearchParams(location.search).get('accueil') === 'nouveau',
+  }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const etat = new EtatApp(stockage);
@@ -39,6 +45,8 @@
     <Statistiques {etat} onQuitter={accueil} />
   {:else if ecran === 'reglages'}
     <Reglages {etat} onQuitter={accueil} />
+  {:else if nouvelAccueil}
+    <Jeux {etat} onQuitter={accueil} onChute={() => (ecran = 'chute')} onOuvrir={(d) => (ecran = d)} />
   {:else}
     <Accueil
       gardiens={COMBATS.filter((c) => etat.progression.jeux.duel[c.id]).length}

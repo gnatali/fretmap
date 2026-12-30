@@ -38,6 +38,8 @@ En ligne : https://gnatali.github.io/fretmap/ (publiée par `.github/workflows/p
 
 Le mode 1 s'ouvre sur trois jeux (spec §5.1) : le duel, jeu principal, la course et les constellations. Leur journal s'exporte depuis cet écran (`journal-jeux-*.json`). « Notes qui tombent » y reste accessible : les notes tombent le long de leur corde, on touche la case. On commence aux cordes à vide ; 3 notes s'ajoutent à chaque niveau validé. Quatre difficultés au choix (facile, normal, difficile, hardcore), avec des records par difficulté. Le journal des parties s'exporte depuis son écran (`journal-mode1-*.json`).
 
+POC de la nouvelle page d'accueil : l'adresse `?accueil=nouveau` ouvre l'application sur l'écran des trois jeux, qui mène aussi au mode 2, à l'accordeur, aux statistiques et aux réglages. Sans ce paramètre, l'accueil ne change pas. Build qui l'affiche d'office : `VITE_ACCUEIL=nouveau npx vite build`.
+
 Les modules copiés du POC (`audio/`, `music/notes.ts`, `music/accordages.ts`) portent les valeurs validées par les mesures (spec §3) : ne les modifier que sur nouvelle mesure.
 
 TypeScript reste en 6.0 : `typescript-eslint` et `svelte-check` ne prennent pas encore la version 7.

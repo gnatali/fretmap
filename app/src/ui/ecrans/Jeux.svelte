@@ -8,14 +8,16 @@
   import '../../jeux/styles.css';
   import { onMount } from 'svelte';
   import type { EtatApp } from '../../etat.svelte';
-  import { ecranAccueil } from '../../jeux/accueil';
+  import { ecranAccueil, type AccueilSite } from '../../jeux/accueil';
   import { ecranCiel } from '../../jeux/ciel/ecran';
   import { exporterJournalJeux, nomFichierJournalJeux } from '../../jeux/commun/journal';
   import type { Jeu } from '../../jeux/commun/progression';
   import { Sons } from '../../jeux/commun/sons';
-  import { definirNotation, nouvelleRacine, type App, type Ecran } from '../../jeux/commun/ui';
+  import { definirNotation, h, nouvelleRacine, type App, type Ecran } from '../../jeux/commun/ui';
   import { ecranDuel } from '../../jeux/duel/ecran';
   import { ecranRoute } from '../../jeux/route/ecran';
+  import { installation } from '../../installation.svelte';
+  import { TEXTES } from '../textes';
   import { telecharger } from '../telecharger';
 
   // Mode 1 (spec §5.1) : accueil des trois jeux, puis le jeu choisi. Les jeux dessinent eux-mêmes leurs écrans (canvas
@@ -24,11 +26,23 @@
     etat: EtatApp;
     onQuitter: () => void;
     onChute: () => void;
+    /** POC : cet écran est la page d'accueil du site et ouvre lui-même les autres écrans. */
+    onOuvrir?: AccueilSite['ouvrir'];
   }
-  let { etat, onQuitter, onChute }: Props = $props();
+  let { etat, onQuitter, onChute, onOuvrir }: Props = $props();
   let cadre: HTMLDivElement;
 
   const ECRANS: Record<Jeu, Ecran> = { duel: ecranDuel, route: ecranRoute, ciel: ecranCiel };
+
+  const installer = h(
+    'button',
+    { type: 'button', class: 'action', onclick: () => void installation.installer() },
+    TEXTES.installation.bouton,
+  );
+  // L'invitation du navigateur peut arriver après l'affichage.
+  $effect(() => {
+    installer.hidden = !installation.possible;
+  });
 
   onMount(() => {
     definirNotation(etat.progression.reglages.notation);
@@ -36,11 +50,14 @@
     const progression = $state.snapshot(etat.progression.jeux) as App['progression'];
     const sons = new Sons();
     sons.actif = progression.son;
+    const site: AccueilSite | null = onOuvrir
+      ? { niveauMode2: etat.progression.avancement[2].niveauAtteint, ouvrir: onOuvrir, installer }
+      : null;
     let fermer = () => {};
     let quitte = false;
     const afficher = (jeu: Jeu | null) => {
       fermer();
-      fermer = (jeu ? ECRANS[jeu] : ecranAccueil(afficher))(nouvelleRacine(cadre), app);
+      fermer = (jeu ? ECRANS[jeu] : ecranAccueil(afficher, site))(nouvelleRacine(cadre), app);
     };
     const app: App = {
       progression,
