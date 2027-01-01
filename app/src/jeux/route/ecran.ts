@@ -13,12 +13,14 @@ import {
   type App,
   type Ecran,
   nomCourt,
+  listePositions,
 } from '../commun/ui';
 import { noteDePosition, type Position } from '../../music/manche';
 import { BOUCLIERS, Course, PORTES_PAR_SECTEUR, RAPIDE_MS, notesDuSecteur, type EvenementCourse } from './regles';
+import { nombre, t } from '../../langue';
 import { SceneCourse, VOIES } from './scene';
 
-const francais = (p: Position) => nomCourt(noteDePosition(p).nom);
+const nomA = (p: Position) => nomCourt(noteDePosition(p).nom);
 
 export const ecranRoute: Ecran = (racine, app) => {
   let fermer = () => {};
@@ -42,8 +44,8 @@ export const ecranRoute: Ecran = (racine, app) => {
       h(
         'header',
         { class: 'barre' },
-        boutonIcone('retour', 'Accueil', app.accueil),
-        h('h1', {}, 'Néon Drive'),
+        boutonIcone('retour', t('Accueil', 'Home'), app.accueil),
+        h('h1', {}, t('Néon Drive', 'Neon Drive')),
         boutonSon(app),
       ),
       h(
@@ -52,19 +54,22 @@ export const ecranRoute: Ecran = (racine, app) => {
         h(
           'p',
           { class: 'intro' },
-          'Une case s’allume sur le manche. Fonce dans la porte qui porte le nom de sa note. Répondre tôt déclenche le turbo.',
+          t(
+            'Une case s’allume sur le manche. Fonce dans la porte qui porte le nom de sa note. Répondre tôt déclenche le turbo.',
+            'A fret lights up on the neck. Race through the gate that bears the name of its note. Answer early to fire the turbo.',
+          ),
         ),
-        record > 0 && h('p', { class: 'record' }, `Record : ${record.toLocaleString('fr-FR')}`),
+        record > 0 && h('p', { class: 'record' }, t('Record : ', 'Record: ') + nombre(record)),
         h(
           'button',
           { type: 'button', class: 'action', onclick: () => jouer(secteur) },
-          secteur > 1 ? `Partir du secteur ${secteur}` : 'Démarrer',
+          secteur > 1 ? t(`Partir du secteur ${secteur}`, `Start at sector ${secteur}`) : t('Démarrer', 'Start'),
         ),
         secteur > 1 &&
           h(
             'button',
             { type: 'button', class: 'action discrete', onclick: () => jouer(1) },
-            'Repartir des cordes à vide',
+            t('Repartir des cordes à vide', 'Start again from open strings'),
           ),
       ),
     );
@@ -96,7 +101,7 @@ function conduire(
   const avance = h('i');
   const annonce = h('p', { class: 'annonce-course', 'aria-live': 'polite' });
   const voies = VOIES.map((c, i) => {
-    const b = h('button', { type: 'button', class: 'voie', 'aria-label': `Voie ${i + 1}` });
+    const b = h('button', { type: 'button', class: 'voie', 'aria-label': t(`Voie ${i + 1}`, `Lane ${i + 1}`) });
     b.style.setProperty('--neon', c);
     b.addEventListener('pointerdown', () => choisir(i));
     b.addEventListener('click', (e) => {
@@ -152,11 +157,11 @@ function conduire(
   };
 
   const peindre = () => {
-    score.textContent = jeu.score.toLocaleString('fr-FR');
+    score.textContent = nombre(jeu.score);
     multi.textContent = `×${jeu.multiplicateur}`;
     multi.dataset.n = String(jeu.multiplicateur);
     avance.style.transform = `scaleX(${jeu.dansSecteur / PORTES_PAR_SECTEUR})`;
-    boucliers.setAttribute('aria-label', `${jeu.boucliers} boucliers`);
+    boucliers.setAttribute('aria-label', t(`${jeu.boucliers} boucliers`, `${jeu.boucliers} shields`));
     boucliers.replaceChildren(
       ...Array.from({ length: BOUCLIERS }, (_, i) => {
         const b = icone('bouclier', true);
@@ -177,7 +182,7 @@ function conduire(
     for (const e of evenements) {
       if (e.type === 'porte') {
         const porte = (derniere = jeu.porte!);
-        annonce.textContent = porte.decouverte ? `Nouvelle note : ${francais(porte.position)}` : '';
+        annonce.textContent = porte.decouverte ? t('Nouvelle note : ', 'New note: ') + nomA(porte.position) : '';
         scene.holo = {
           position: porte.position,
           nom: porte.decouverte,
@@ -185,7 +190,7 @@ function conduire(
         };
         voies.forEach((v, i) => {
           v.replaceChildren(nomDouble(porte.noms[i]!));
-          v.setAttribute('aria-label', `Voie ${i + 1} : ${nomCourt(porte.noms[i]!)}`);
+          v.setAttribute('aria-label', t('Voie', 'Lane') + ` ${i + 1}${t(' :', ':')} ${nomCourt(porte.noms[i]!)}`);
           v.classList.remove('choisie');
           v.classList.toggle('montree', porte.decouverte && i === porte.bonne);
           delete v.dataset.bonne;
@@ -198,7 +203,7 @@ function conduire(
         basse = 36 + (note.midi % 12);
         sons.note(note.midi, 'neon');
         sons.note(note.midi, 'guitare', 0.6);
-        scene.reussite(`${e.rapide ? 'Turbo ! ' : ''}+${e.points}`, VOIES[jeu.voie]!);
+        scene.reussite(`${e.rapide ? t('Turbo ! ', 'Turbo! ') : ''}+${e.points}`, VOIES[jeu.voie]!);
         vider();
       } else if (e.type === 'choc') {
         const { noms, debutMs } = derniere!;
@@ -208,11 +213,14 @@ function conduire(
         sons.coup();
         scene.choc();
         scene.holo = { position: e.position, nom: true, couleur: '#ff6f8c' };
-        annonce.textContent = `C’était ${francais(e.position)}`;
+        annonce.textContent = t('C’était ', 'It was ') + nomA(e.position);
         vider();
       } else if (e.type === 'secteur') {
         sons.accord([64, 68, 71, 76], 'neon');
-        annonce.textContent = `Secteur ${e.secteur} ! ${e.nouvelles.length > 0 ? `${e.nouvelles.length} nouvelles notes` : ''}`;
+        annonce.textContent = t(
+          `Secteur ${e.secteur} ! ${e.nouvelles.length > 0 ? `${e.nouvelles.length} nouvelles notes` : ''}`,
+          `Sector ${e.secteur}! ${e.nouvelles.length > 0 ? `${e.nouvelles.length} new notes` : ''}`,
+        );
       } else finMs = boucle.t + 1300;
     }
     if (evenements.length > 0) peindre();
@@ -230,34 +238,35 @@ function conduire(
     racine.append(
       h(
         'div',
-        { class: 'voile', role: 'dialog', 'aria-label': 'Résultat' },
-        h('h2', {}, nouveau ? 'Nouveau record !' : 'Fin de la course'),
-        h('p', { class: 'grand' }, jeu.score.toLocaleString('fr-FR')),
+        { class: 'voile', role: 'dialog', 'aria-label': t('Résultat', 'Result') },
+        h('h2', {}, nouveau ? t('Nouveau record !', 'New record!') : t('Fin de la course', 'Race over')),
+        h('p', { class: 'grand' }, nombre(jeu.score)),
         !nouveau &&
           h(
             'p',
             {},
-            `Il manquait ${(r.record - jeu.score + 1).toLocaleString('fr-FR')} points pour battre ton record.`,
+            t(
+              `Il manquait ${nombre(r.record - jeu.score + 1)} points pour battre ton record.`,
+              `You were ${nombre(r.record - jeu.score + 1)} points short of a new record.`,
+            ),
           ),
         h(
           'p',
           {},
-          `Secteur ${jeu.secteur} (${notesDuSecteur(jeu.secteur).length} notes), ${jeu.justes} portes, meilleure série ${jeu.meilleureSerie}, +${points} points`,
+          t(
+            `Secteur ${jeu.secteur} (${notesDuSecteur(jeu.secteur).length} notes), ${jeu.justes} portes, meilleure série ${jeu.meilleureSerie}, +${points} points`,
+            `Sector ${jeu.secteur} (${notesDuSecteur(jeu.secteur).length} notes), gates: ${jeu.justes}, best streak ${jeu.meilleureSerie}, +${points} points`,
+          ),
         ),
         manquees.size > 0 &&
-          h(
-            'p',
-            { class: 'revoir' },
-            'À revoir : ',
-            [...manquees.values()].map((p) => `${francais(p)} (corde ${p.corde}, case ${p.case})`).join(', '),
-          ),
-        jour.defiReussi && h('p', { class: 'defi' }, 'Défi du jour réussi !'),
+          h('p', { class: 'revoir' }, t('À revoir : ', 'To review: '), listePositions([...manquees.values()])),
+        jour.defiReussi && h('p', { class: 'defi' }, t('Défi du jour réussi !', 'Daily challenge complete!')),
         h(
           'button',
           { type: 'button', class: 'action', onclick: () => rejouer(Math.max(1, jeu.secteur - 1)) },
-          'Repartir',
+          t('Repartir', 'Go again'),
         ),
-        h('button', { type: 'button', class: 'action discrete', onclick: retour }, 'Retour'),
+        h('button', { type: 'button', class: 'action discrete', onclick: retour }, t('Retour', 'Back')),
       ),
     );
     racine.querySelector<HTMLButtonElement>('.voile .action')?.focus();

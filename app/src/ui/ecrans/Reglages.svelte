@@ -155,7 +155,7 @@
     <p role="status">{TEXTES.reglages.mesureEnCours}</p>
   {/if}
   {#if seuilMesure !== null}<p role="status">{TEXTES.reglages.mesureFaite(seuilMesure)}</p>{/if}
-  {#if ecoute.erreur}<p class="alerte" role="alert">{ecoute.erreur}</p>{/if}
+  {#if ecoute.erreur}<p class="alerte" role="alert">{TEXTES.micro.erreur(ecoute.erreur)}</p>{/if}
   <label class="ligne">
     <input
       type="checkbox"

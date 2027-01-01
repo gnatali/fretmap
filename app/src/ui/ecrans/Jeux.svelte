@@ -17,7 +17,7 @@
   import { ecranDuel } from '../../jeux/duel/ecran';
   import { ecranRoute } from '../../jeux/route/ecran';
   import { installation } from '../../installation.svelte';
-  import { TEXTES } from '../textes';
+  import { appliquerLangue, TEXTES } from '../textes';
   import { telecharger } from '../telecharger';
 
   // Page d'accueil du site (spec §5.1 et §7) : les trois jeux du mode 1, puis le jeu choisi ; mène aux autres écrans. Les jeux dessinent eux-mêmes leurs écrans (canvas
@@ -31,11 +31,7 @@
 
   const ECRANS: Record<Jeu, Ecran> = { duel: ecranDuel, route: ecranRoute, ciel: ecranCiel };
 
-  const installer = h(
-    'button',
-    { type: 'button', class: 'action', onclick: () => void installation.installer() },
-    TEXTES.installation.bouton,
-  );
+  const installer = h('button', { type: 'button', class: 'action', onclick: () => void installation.installer() });
   // L'invitation du navigateur peut arriver après l'affichage.
   $effect(() => {
     installer.hidden = !installation.possible;
@@ -51,11 +47,19 @@
       niveauMode2: etat.progression.avancement[2].niveauAtteint,
       ouvrir: (ecran) => onOuvrir(ecran),
       installer,
+      changerLangue: (langue) => {
+        etat.definirLangue(langue);
+        appliquerLangue(langue);
+        afficher(null);
+        // La page est redessinée : le clavier reste sur le bouton touché.
+        cadre.querySelector<HTMLElement>('.langues [aria-pressed="true"]')?.focus();
+      },
     };
     let fermer = () => {};
     let quitte = false;
     const afficher = (jeu: Jeu | null) => {
       fermer();
+      installer.textContent = TEXTES.installation.bouton;
       fermer = (jeu ? ECRANS[jeu] : ecranAccueil(afficher, site))(nouvelleRacine(cadre), app);
     };
     const app: App = {

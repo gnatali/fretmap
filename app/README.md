@@ -26,7 +26,8 @@ En ligne : https://gnatali.github.io/fretmap/ (publiée par `.github/workflows/p
 | `src/jeu/`                   | Jeu du mode 1 « Notes qui tombent » au toucher : repris du mode progressif du POC `poc-chute` |
 | `src/jeux/`                  | Les trois jeux du mode 1 (duel, course, constellations) : repris du POC `poc-jeux`            |
 | `src/quiz/`                  | Tirage, validation (modes 1 et 2, règles du POC) et score                                     |
-| `src/ui/textes.ts`           | Tous les textes de l'interface                                                                |
+| `src/langue.ts`              | Langue de l'interface (français ou anglais), choisie sur la page d'accueil                    |
+| `src/ui/textes.ts`           | Textes en français ; en anglais dans `textesEn.ts` ; ceux des jeux dans leurs écrans          |
 | `src/audio/`                 | Micro, niveau sonore, chaîne de détection : copiés du POC                                     |
 | `src/music/`                 | Notes et accordages : copiés du POC ; `manche.ts` : note d'une position, positions d'une note |
 | `src/progression/`           | Modèle de données, stockage (migration, export, import JSON), statistiques, niveaux           |

@@ -1,9 +1,11 @@
-// Tous les textes de l'interface (spec §13) : un seul fichier pour faciliter une future traduction.
+// Textes de l'interface en français (spec §13) ; en anglais : `textesEn.ts`. Ceux des trois jeux sont dans leurs écrans.
 import type { Difficulte } from '../jeu/niveauxDifficulte';
 import type { Position } from '../music/manche';
 import { nomAffiche, type Notation } from '../music/notation';
 import type { NomNote } from '../music/notes';
 import type { Question } from '../quiz/tirage';
+import { definirLangue, nombre, type Langue } from '../langue';
+import { EN } from './textesEn';
 
 /** « la corde 6 ou la corde 1 ». */
 function listeCordes(cordes: readonly number[]): string {
@@ -50,10 +52,11 @@ function position(corde: number, numeroCase: number): string {
   return numeroCase === 0 ? `Corde ${corde}, à vide` : `Corde ${corde}, case ${numeroCase}`;
 }
 
-export const TEXTES = {
+const FR = {
   titre: 'fretmap',
   sousTitre: 'Apprendre les notes du manche de guitare',
   lienPoc: 'Essayer la détection de notes (POC)',
+  ecrans: 'Écrans',
   niveauxAtteints: (mode1: number, difficulte: string, mode2: number) =>
     `Niveau atteint : ${mode1} en mode 1 (${difficulte.toLowerCase()}), ${mode2} en mode 2`,
   entrees: {
@@ -62,6 +65,16 @@ export const TEXTES = {
     accordeur: { titre: 'Accordeur', description: 'Accorder les six cordes' },
     statistiques: { titre: 'Statistiques', description: 'Réussite case par case' },
     reglages: { titre: 'Réglages', description: 'Tolérance, affichage, progression' },
+  },
+  /** Morceaux de phrases des fonctions en bas de ce fichier. */
+  phrases: {
+    pourcent: (n: number) => `${n} %`,
+    secondes: (s: string) => `${s} s`,
+    deuxPoints: ' :',
+    exclamation: ' !',
+    emplacement,
+    consigneCorde: (nom: string, corde: number) => `${nom} · corde ${corde}`,
+    consigneAVide: (nom: string) => `${nom} · à vide`,
   },
   arreter: 'Arrêter',
   retour: 'Retour',
@@ -270,6 +283,8 @@ export const TEXTES = {
       noiseSuppression: 'la réduction de bruit',
       autoGainControl: 'le gain automatique',
     },
+    /** Message de `audio/micro.ts`, déjà en français. */
+    erreur: (message: string) => message,
   },
   niveaux: {
     1: 'Cordes à vide',
@@ -288,6 +303,7 @@ export const TEXTES = {
   manche: {
     nom: 'Manche',
     corde: (corde: number) => `Corde ${corde}`,
+    case: 'Case',
     position,
     marque: { juste: 'bonne réponse', faux: 'mauvaise réponse', attendue: 'bonne case' },
     aVide: 'À vide',
@@ -310,32 +326,43 @@ export const TEXTES = {
       }`,
     legende: 'Rouge : moins de 50 %. Orange : moins de 80 %. Vert : 80 % ou plus. Gris : pas encore jouée.',
   },
-} as const;
+};
+export type Textes = typeof FR;
+
+/** Textes dans la langue courante. Un composant les lit quand il s'affiche : ne pas les copier au chargement d'un module. */
+export let TEXTES: Textes = FR;
+/** Change la langue de toute l'interface ; l'écran affiché est ensuite à redessiner. */
+export function appliquerLangue(langue: Langue): void {
+  definirLangue(langue);
+  TEXTES = langue === 'en' ? EN : FR;
+  document.documentElement.lang = langue;
+}
 
 /** Part de 0 à 1 en pourcentage arrondi : « 65 % ». */
 export function pourcent(valeur: number): string {
-  return `${Math.round(valeur * 100)} %`;
+  return TEXTES.phrases.pourcent(Math.round(valeur * 100));
 }
 
 /** Durée en secondes, une décimale : « 1,6 s ». */
 export function duree(ms: number): string {
-  const secondes = (ms / 1000).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return `${secondes} s`;
+  return TEXTES.phrases.secondes(nombre(ms / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 }
 
 /** Position : « Fa (F) · corde 6, case 1 », « Mi (E) · corde 6, à vide ». */
 export function nomPosition(p: Position, nom: NomNote, notation: Notation): string {
-  return `${nomAffiche(nom, notation)} · ${position(p.corde, p.case).toLowerCase()}`;
+  return `${nomAffiche(nom, notation)} · ${TEXTES.manche.position(p.corde, p.case).toLowerCase()}`;
 }
 
 /** Note à toucher : « Sol (G) · corde 3 » ; corde à vide, « Mi (E) · à vide ». */
 export function consigne(question: Question, notation: Notation): string {
   const nom = nomAffiche(question.nom, notation);
-  return question.cordeDemandee ? `${nom} · corde ${question.position.corde}` : `${nom} · à vide`;
+  return question.cordeDemandee
+    ? TEXTES.phrases.consigneCorde(nom, question.position.corde)
+    : TEXTES.phrases.consigneAVide(nom);
 }
 
 /** Qualité d'une note juste, d'après son score d'essai (affichage seulement, comme le POC). */
-function qualite(score: number): keyof typeof TEXTES.partie.qualites {
+function qualite(score: number): keyof Textes['partie']['qualites'] {
   if (score >= 0.85) return 'parfait';
   if (score >= 0.65) return 'bien';
   return 'juste';
@@ -347,9 +374,9 @@ export function retourEssai(
   notation: Notation,
 ): string {
   if (resultat.resultat === 'juste')
-    return `${TEXTES.partie.qualites[qualite(resultat.scoreEssai)]} ! +${resultat.points}`;
+    return `${TEXTES.partie.qualites[qualite(resultat.scoreEssai)]}${TEXTES.phrases.exclamation} +${resultat.points}`;
   const { nom, positionsCorrectes, cordeDemandee } = resultat.question;
-  const texte = `${resultat.resultat === 'perdue' ? TEXTES.partie.perdue : TEXTES.partie.ratee} : ${emplacement(
+  const texte = `${resultat.resultat === 'perdue' ? TEXTES.partie.perdue : TEXTES.partie.ratee}${TEXTES.phrases.deuxPoints} ${TEXTES.phrases.emplacement(
     nomAffiche(nom, notation),
     positionsCorrectes,
     cordeDemandee,

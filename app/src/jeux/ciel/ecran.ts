@@ -31,9 +31,10 @@ import {
   trace,
   type EvenementCiel,
 } from './regles';
+import { t } from '../../langue';
 import { SceneCiel, teinteDe, vignette } from './scene';
 
-const francais = (p: Position) => nomCourt(noteDePosition(p).nom);
+const nomA = (p: Position) => nomCourt(noteDePosition(p).nom);
 /** Temps sans réponse avant qu'une étoile scintille, à la première découverte d'une constellation. */
 const AIDE_MS = 5000;
 
@@ -60,7 +61,10 @@ export const ecranCiel: Ecran = (racine, app) => {
           type: 'button',
           class: `constellation${palie ? ' palie' : ''}${c ? '' : ' neuve'}`,
           disabled: !ouverte,
-          'aria-label': `Constellation de ${nomCourt(n)}${ouverte ? '' : ', verrouillée'}${palie ? ', à rallumer' : ''}`,
+          'aria-label': t(
+            `Constellation de ${nomCourt(n)}${ouverte ? '' : ', verrouillée'}${palie ? ', à rallumer' : ''}`,
+            `${nomCourt(n)} constellation${ouverte ? '' : ', locked'}${palie ? ', to relight' : ''}`,
+          ),
           onclick: () => jouer(n),
         },
         vignette(n, c ? eclat(c, maintenant) : 0),
@@ -76,21 +80,38 @@ export const ecranCiel: Ecran = (racine, app) => {
       h(
         'header',
         { class: 'barre' },
-        boutonIcone('retour', 'Accueil', app.accueil),
-        h('h1', {}, 'Ciel de cordes'),
+        boutonIcone('retour', t('Accueil', 'Home'), app.accueil),
+        h('h1', {}, t('Ciel de cordes', 'Sky of Strings')),
         boutonSon(app),
       ),
       h(
         'p',
         { class: 'intro' },
         palies > 0
-          ? `${palies} constellation${palies > 1 ? 's pâlissent' : ' pâlit'} : rallume-${palies > 1 ? 'les' : 'la'}.`
-          : 'Chaque note dessine une constellation sur le manche. Trouve toutes ses étoiles.',
+          ? t(
+              `${palies} constellation${palies > 1 ? 's pâlissent' : ' pâlit'} : rallume-${palies > 1 ? 'les' : 'la'}.`,
+              palies > 1
+                ? `${palies} constellations are fading: relight them.`
+                : '1 constellation is fading: relight it.',
+            )
+          : t(
+              'Chaque note dessine une constellation sur le manche. Trouve toutes ses étoiles.',
+              'Each note draws a constellation on the fretboard. Find all its stars.',
+            ),
       ),
       h('div', { class: 'grille-album' }, ...NATURELLES.map(carte), ...ALTEREES.map(carte)),
       ...(naturellesFaites
         ? []
-        : [h('p', { class: 'note-bas' }, 'Les dièses s’ouvrent quand les sept notes naturelles brillent.')]),
+        : [
+            h(
+              'p',
+              { class: 'note-bas' },
+              t(
+                'Les dièses s’ouvrent quand les sept notes naturelles brillent.',
+                'Sharps unlock once all seven natural notes shine.',
+              ),
+            ),
+          ]),
     );
     remonter(racine);
   };
@@ -153,8 +174,16 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
     const n = jeu.reste.length;
     const cordes = NUMEROS_CORDES.filter((c) => jeu.reste.some((p) => p.corde === c));
     reste.textContent =
-      n > 0 ? `Encore ${n} étoile${n > 1 ? 's' : ''}, corde${cordes.length > 1 ? 's' : ''} ${cordes.join(', ')}` : '';
-    souffles.setAttribute('aria-label', `${SOUFFLES - jeu.erreurs} erreurs permises`);
+      n > 0
+        ? t(
+            `Encore ${n} étoile${n > 1 ? 's' : ''}, corde${cordes.length > 1 ? 's' : ''} ${cordes.join(', ')}`,
+            `${n} star${n > 1 ? 's' : ''} left, string${cordes.length > 1 ? 's' : ''} ${cordes.join(', ')}`,
+          )
+        : '';
+    souffles.setAttribute(
+      'aria-label',
+      t(`${SOUFFLES - jeu.erreurs} erreurs permises`, `Mistakes left: ${SOUFFLES - jeu.erreurs}`),
+    );
     souffles.replaceChildren(
       ...Array.from({ length: SOUFFLES }, (_, i) => {
         const e = icone('etoile', true);
@@ -190,12 +219,15 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
         const o = decouverte ? octaveVisee() : null;
         scene.octave = o;
         conseil.textContent = o
-          ? `Même note, une octave plus haut : ${o.cordes} cordes à droite, ${o.cases} cases plus bas.`
+          ? t(
+              `Même note, une octave plus haut : ${o.cordes} cordes à droite, ${o.cases} cases plus bas.`,
+              `Same note, one octave higher: ${o.cordes} strings to the right, ${o.cases} frets down.`,
+            )
           : '';
       } else if (e.type === 'erreur') {
         sons.erreur();
         const b = grille.case(e.position);
-        b.replaceChildren(h('span', {}, francais(e.position)));
+        b.replaceChildren(h('span', {}, nomA(e.position)));
         animer(b, 'faux', 1100);
         setTimeout(() => b.replaceChildren(), 1120);
       } else {
@@ -239,28 +271,40 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
     racine.append(
       h(
         'div',
-        { class: 'voile bas', role: 'dialog', 'aria-label': 'Résultat' },
-        h('h2', {}, reussie ? `La constellation de ${nomCourt(nom)} brille` : 'Le ciel s’est couvert'),
+        { class: 'voile bas', role: 'dialog', 'aria-label': t('Résultat', 'Result') },
+        h(
+          'h2',
+          {},
+          reussie
+            ? t(`La constellation de ${nomCourt(nom)} brille`, `The ${nomCourt(nom)} constellation shines`)
+            : t('Le ciel s’est couvert', 'The sky clouded over'),
+        ),
         reussie && rangeeEtoiles(etoiles),
         h(
           'p',
           {},
           reussie
-            ? `+${points} points. Elle pâlira dans ${jours} jour${jours > 1 ? 's' : ''}.${etoiles === 2 ? ' Plus vite pour la 3e étoile.' : etoiles === 1 ? ' Sans erreur, elle brillera plus longtemps.' : ''}`
-            : `Il restait ${jeu.reste.length} étoile${jeu.reste.length > 1 ? 's' : ''}, montrées en rouge sur le manche.`,
+            ? t(
+                `+${points} points. Elle pâlira dans ${jours} jour${jours > 1 ? 's' : ''}.${etoiles === 2 ? ' Plus vite pour la 3e étoile.' : etoiles === 1 ? ' Sans erreur, elle brillera plus longtemps.' : ''}`,
+                `+${points} points. It will fade in ${jours} day${jours > 1 ? 's' : ''}.${etoiles === 2 ? ' Go faster for the 3rd star.' : etoiles === 1 ? ' With no mistakes, it will shine longer.' : ''}`,
+              )
+            : t(
+                `Il restait ${jeu.reste.length} étoile${jeu.reste.length > 1 ? 's' : ''}, montrées en rouge sur le manche.`,
+                `Stars left: ${jeu.reste.length}, shown in red on the fretboard.`,
+              ),
         ),
-        jour.defiReussi && h('p', { class: 'defi' }, 'Défi du jour réussi !'),
+        jour.defiReussi && h('p', { class: 'defi' }, t('Défi du jour réussi !', 'Daily challenge complete!')),
         reussie &&
           suivante &&
           h(
             'button',
             { type: 'button', class: 'action', onclick: () => jouer(suivante) },
-            `Chercher ${nomCourt(suivante)}`,
+            t(`Chercher ${nomCourt(suivante)}`, `Find ${nomCourt(suivante)}`),
           ),
         h(
           'button',
           { type: 'button', class: `action${reussie && suivante ? ' discrete' : ''}`, onclick: () => jouer(nom) },
-          reussie ? 'Refaire' : 'Réessayer',
+          reussie ? t('Refaire', 'Play again') : t('Réessayer', 'Try again'),
         ),
         h('button', { type: 'button', class: 'action discrete', onclick: album }, 'Album'),
       ),
@@ -276,7 +320,7 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
       'div',
       { class: 'haut' },
       boutonIcone('pause', 'Pause', () => ouvrirPause(racine, boucle, album)),
-      h('h1', {}, 'Trouve tous les ', nomCourt(nom), h('small', {}, nom)),
+      h('h1', {}, t('Trouve tous les ', 'Find every '), nomCourt(nom), nomCourt(nom) !== nom && h('small', {}, nom)),
       souffles,
     ),
     reste,

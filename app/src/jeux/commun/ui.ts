@@ -1,7 +1,8 @@
 // Outils d'affichage communs : création d'éléments, boucle d'animation avec l'horloge du jeu, particules, icônes.
+import { t } from '../../langue';
 import { nomSurDeuxLignes, type Notation } from '../../music/notation';
 import type { NomNote } from '../../music/notes';
-import type { Position } from '../../music/manche';
+import { noteDePosition, type Position } from '../../music/manche';
 import type { PartieJeu } from './journal';
 import type { ProgressionJeux } from './progression';
 import type { Sons } from './sons';
@@ -68,7 +69,11 @@ export function icone(nom: NomIcone, plein = false): SVGSVGElement {
   return svg;
 }
 export function rangeeEtoiles(n: number, sur = 3): HTMLElement {
-  const el = h('span', { class: 'etoiles', role: 'img', 'aria-label': `${n} étoile${n > 1 ? 's' : ''} sur ${sur}` });
+  const el = h('span', {
+    class: 'etoiles',
+    role: 'img',
+    'aria-label': t(`${n} étoile${n > 1 ? 's' : ''} sur ${sur}`, `${n} out of ${sur} stars`),
+  });
   for (let i = 0; i < sur; i++) {
     const e = icone('etoile', true);
     if (i < n) e.classList.add('gagnee');
@@ -82,13 +87,21 @@ let notation: Notation = 'les-deux';
 export function definirNotation(n: Notation): void {
   notation = n;
 }
-/** Nom pour les places étroites : « Do », ou « C » en notation anglo-saxonne. */
+/** Nom pour les places étroites : « Do », ou « C » en anglais et en notation anglo-saxonne. */
 export const nomCourt = (nom: NomNote): string => nomSurDeuxLignes(nom, notation).haut;
 /** Nom sur deux lignes, comme dans l'application : « Do » et « C » dessous, selon la notation. */
 export function nomDouble(nom: NomNote): HTMLElement {
   const { haut, bas } = nomSurDeuxLignes(nom, notation);
   return h('span', { class: 'nom-note' }, h('b', {}, haut), bas !== null && h('small', {}, bas));
 }
+/** « Mi (corde 6, case 0), … » : notes à revoir, à la fin d'une partie. */
+export const listePositions = (positions: readonly Position[]): string =>
+  positions
+    .map((p) => {
+      const nom = nomCourt(noteDePosition(p).nom);
+      return t(`${nom} (corde ${p.corde}, case ${p.case})`, `${nom} (string ${p.corde}, fret ${p.case})`);
+    })
+    .join(', ');
 /** Remonte en haut de l'écran (les jeux défilent dans leur cadre). */
 export function remonter(racine: HTMLElement): void {
   if (racine.parentElement) racine.parentElement.scrollTop = 0;
@@ -202,7 +215,7 @@ export function boutonIcone(nom: NomIcone, libelle: string, onclick: () => void)
   return h('button', { type: 'button', class: 'rond', 'aria-label': libelle, onclick }, icone(nom, nom === 'lecture'));
 }
 export function boutonSon(app: App): HTMLButtonElement {
-  const b = h('button', { type: 'button', class: 'rond', 'aria-label': 'Son' });
+  const b = h('button', { type: 'button', class: 'rond', 'aria-label': t('Son', 'Sound') });
   const peindre = () => {
     b.replaceChildren(icone(app.sons.actif ? 'son' : 'muet'));
     b.setAttribute('aria-pressed', String(app.sons.actif));
@@ -222,7 +235,7 @@ export function ouvrirPause(racine: HTMLElement, boucle: Boucle, quitter: () => 
   const voile = h(
     'div',
     { class: 'voile opaque', role: 'dialog', 'aria-label': 'Pause' },
-    h('h2', {}, 'Pause'),
+    h('h2', {}, t('Pause', 'Paused')),
     h(
       'button',
       {
@@ -233,9 +246,9 @@ export function ouvrirPause(racine: HTMLElement, boucle: Boucle, quitter: () => 
           boucle.pause = false;
         },
       },
-      'Reprendre',
+      t('Reprendre', 'Resume'),
     ),
-    h('button', { type: 'button', class: 'action discrete', onclick: quitter }, 'Quitter la partie'),
+    h('button', { type: 'button', class: 'action discrete', onclick: quitter }, t('Quitter la partie', 'Quit game')),
   );
   racine.append(voile);
   voile.querySelector('button')!.focus();

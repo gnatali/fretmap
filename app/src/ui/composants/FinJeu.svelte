@@ -35,7 +35,7 @@
 
 {#if nouveauRecord}<p class="record" role="status">{TEXTES.fin.nouveauRecord}</p>{/if}
 
-<p class="score">{TEXTES.fin.score} : <strong>{resume.score}</strong></p>
+<p class="score">{TEXTES.fin.score}{TEXTES.phrases.deuxPoints} <strong>{resume.score}</strong></p>
 
 <dl class="resume">
   <dt>{TEXTES.fin.difficulte}</dt>

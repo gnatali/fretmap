@@ -15,15 +15,18 @@ import {
   type App,
   type Ecran,
   nomCourt,
+  listePositions,
   remonter,
 } from '../commun/ui';
 import { noteDePosition, type Position } from '../../music/manche';
 import { COEURS, COMBATS, Duel, MONDES, combatOuvert, type Combat, type EvenementDuel } from './regles';
 import { SceneDuel, teinter } from './scene';
+import { t } from '../../langue';
+import { nomDe } from './noms';
 import { dessinerDecor } from './decor';
 import { dessinerMonstre } from './sprites';
 
-const francais = (p: Position) => nomCourt(noteDePosition(p).nom);
+const nomA = (p: Position) => nomCourt(noteDePosition(p).nom);
 
 export const ecranDuel: Ecran = (racine, app) => {
   let fermer = () => {};
@@ -38,14 +41,17 @@ export const ecranDuel: Ecran = (racine, app) => {
       h(
         'header',
         { class: 'barre' },
-        boutonIcone('retour', 'Accueil', app.accueil),
-        h('h1', {}, 'Les Gardiens du manche'),
+        boutonIcone('retour', t('Accueil', 'Home'), app.accueil),
+        h('h1', {}, t('Les Gardiens du manche', 'Guardians of the Fretboard')),
         boutonSon(app),
       ),
       h(
         'p',
         { class: 'intro' },
-        'Un monstre réclame une note : touche sa case pour lancer le sort. Plus tu es rapide, plus il a mal.',
+        t(
+          'Un monstre réclame une note : touche sa case pour lancer le sort. Plus tu es rapide, plus il a mal.',
+          'A monster calls for a note: touch its fret to cast the spell. The faster you are, the harder it hits.',
+        ),
       ),
       h(
         'div',
@@ -54,7 +60,7 @@ export const ecranDuel: Ecran = (racine, app) => {
           h(
             'button',
             { type: 'button', 'aria-pressed': String(d === dieses), onclick: () => ((dieses = d), carte()) },
-            d ? 'Avec les dièses' : 'Notes naturelles',
+            d ? t('Avec les dièses', 'With sharps') : t('Notes naturelles', 'Natural notes'),
           ),
         ),
       ),
@@ -65,7 +71,16 @@ export const ecranDuel: Ecran = (racine, app) => {
           'section',
           { class: 'monde' },
           fond,
-          h('h2', {}, monde.nom, h('small', {}, `cases ${monde.caseMin} à ${monde.caseMax}`)),
+          h(
+            'h2',
+            {},
+            nomDe(monde),
+            h(
+              'small',
+              {},
+              t(`cases ${monde.caseMin} à ${monde.caseMax}`, `frets ${monde.caseMin} to ${monde.caseMax}`),
+            ),
+          ),
           h(
             'div',
             { class: 'combats' },
@@ -80,7 +95,9 @@ export const ecranDuel: Ecran = (racine, app) => {
                     type: 'button',
                     class: `combat${c.boss ? ' boss' : ''}`,
                     disabled: !ouvert,
-                    'aria-label': ouvert ? `Combattre ${c.nom}` : `${c.nom}, verrouillé`,
+                    'aria-label': ouvert
+                      ? t(`Combattre ${nomDe(c)}`, `Fight ${nomDe(c)}`)
+                      : t(`${nomDe(c)}, verrouillé`, `${nomDe(c)}, locked`),
                     onclick: () => combat(c),
                   },
                   image,
@@ -164,9 +181,10 @@ function lancerCombat(
         return c;
       }),
     );
-    coeurs.setAttribute('aria-label', `${jeu.coeurs} vies`);
+    coeurs.setAttribute('aria-label', t(`${jeu.coeurs} vies`, `${jeu.coeurs} lives`));
     vie.style.transform = `scaleX(${jeu.pv / combat.pv})`;
-    serie.textContent = jeu.serie >= 2 ? (jeu.enSolo ? `Solo ! ×${jeu.serie}` : `Série ×${jeu.serie}`) : '';
+    serie.textContent =
+      jeu.serie >= 2 ? (jeu.enSolo ? t('Solo ! ×', 'Solo! ×') + jeu.serie : t('Série ×', 'Streak ×') + jeu.serie) : '';
     serie.classList.toggle('solo', jeu.enSolo);
   };
   const viser = () => {
@@ -187,14 +205,14 @@ function lancerCombat(
           'span',
           { class: `note${i < jeu.rang ? ' faite' : i === jeu.rang ? ' courante' : ''}` },
           nomDouble(noteDePosition(p).nom),
-          h('em', {}, `corde ${p.corde}`),
+          h('em', {}, t(`corde ${p.corde}`, `string ${p.corde}`)),
         ),
       ),
     );
   };
   const etiqueter = (p: Position, classe: string, ms: number) => {
     const b = grille.case(p);
-    b.replaceChildren(h('span', {}, francais(p)));
+    b.replaceChildren(h('span', {}, nomA(p)));
     animer(b, classe, ms);
     setTimeout(() => {
       if (!b.classList.contains(classe)) b.replaceChildren();
@@ -236,7 +254,16 @@ function lancerCombat(
         viser();
         etiqueter(e.solution, 'solution', 2000);
         demande.className = 'demande rate';
-        demande.replaceChildren(h('span', {}, `${francais(e.solution)} était à la case ${e.solution.case}`));
+        demande.replaceChildren(
+          h(
+            'span',
+            {},
+            t(
+              `${nomA(e.solution)} était à la case ${e.solution.case}`,
+              `${nomA(e.solution)} was at fret ${e.solution.case}`,
+            ),
+          ),
+        );
       } else {
         bilan = e;
         scene.ko = !e.victoire;
@@ -262,30 +289,48 @@ function lancerCombat(
     racine.append(
       h(
         'div',
-        { class: 'voile', role: 'dialog', 'aria-label': 'Résultat' },
-        h('h2', {}, victoire ? `${combat.nom} est vaincu !` : `${combat.nom} a gagné…`),
+        { class: 'voile', role: 'dialog', 'aria-label': t('Résultat', 'Result') },
+        h(
+          'h2',
+          {},
+          victoire
+            ? t(`${nomDe(combat)} est vaincu !`, `${nomDe(combat)} is defeated!`)
+            : t(`${nomDe(combat)} a gagné…`, `${nomDe(combat)} won…`),
+        ),
         victoire && rangeeEtoiles(etoiles),
-        h('p', {}, `${jeu.justes} notes justes, meilleure série ${jeu.meilleureSerie}, +${points} points`),
+        h(
+          'p',
+          {},
+          t(
+            `${jeu.justes} notes justes, meilleure série ${jeu.meilleureSerie}, +${points} points`,
+            `Correct notes: ${jeu.justes}, best streak ${jeu.meilleureSerie}, +${points} points`,
+          ),
+        ),
         manquees.size > 0 &&
           h(
             'p',
             { class: 'revoir' },
-            'À revoir : ',
-            [...manquees.values()]
-              .slice(0, 5)
-              .map((p) => `${francais(p)} (corde ${p.corde}, case ${p.case})`)
-              .join(', '),
+            t('À revoir : ', 'To review: '),
+            listePositions([...manquees.values()].slice(0, 5)),
           ),
-        jour.defiReussi && h('p', { class: 'defi' }, 'Défi du jour réussi !'),
+        jour.defiReussi && h('p', { class: 'defi' }, t('Défi du jour réussi !', 'Daily challenge complete!')),
         victoire &&
           suivant &&
-          h('button', { type: 'button', class: 'action', onclick: () => rejouer(suivant) }, `Affronter ${suivant.nom}`),
+          h(
+            'button',
+            { type: 'button', class: 'action', onclick: () => rejouer(suivant) },
+            t(`Affronter ${nomDe(suivant)}`, `Face ${nomDe(suivant)}`),
+          ),
         h(
           'button',
           { type: 'button', class: `action${victoire ? ' discrete' : ''}`, onclick: () => rejouer(combat) },
-          victoire ? 'Rejouer' : 'Prendre sa revanche',
+          victoire ? t('Rejouer', 'Play again') : t('Prendre sa revanche', 'Take revenge'),
         ),
-        h('button', { type: 'button', class: 'action discrete', onclick: carte }, 'Retour à la carte'),
+        h(
+          'button',
+          { type: 'button', class: 'action discrete', onclick: carte },
+          t('Retour à la carte', 'Back to the map'),
+        ),
       ),
     );
     racine.querySelector<HTMLButtonElement>('.voile .action')?.focus();
@@ -304,7 +349,7 @@ function lancerCombat(
         coeurs,
         serie,
       ),
-      h('div', { class: 'ennemi' }, h('span', {}, combat.nom), h('div', { class: 'vie' }, vie)),
+      h('div', { class: 'ennemi' }, h('span', {}, nomDe(combat)), h('div', { class: 'vie' }, vie)),
     ),
     h('div', { class: 'commande' }, demande, jauge),
     grille.el,

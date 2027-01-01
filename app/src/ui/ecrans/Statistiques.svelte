@@ -86,7 +86,7 @@
       <table>
         <thead>
           <tr>
-            <th scope="col"><span class="visuellement-cache">Case</span></th>
+            <th scope="col"><span class="visuellement-cache">{TEXTES.manche.case}</span></th>
             {#each NUMEROS_CORDES as corde (corde)}<th scope="col">{corde}</th>{/each}
           </tr>
         </thead>

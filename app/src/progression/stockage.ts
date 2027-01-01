@@ -8,6 +8,7 @@ import {
   type Difficulte,
 } from '../jeu/niveauxDifficulte';
 import { lireProgressionJeux } from '../jeux/commun/progression';
+import type { Langue } from '../langue';
 import { estCase, estNumeroCorde, type Position } from '../music/manche';
 import { NOTATIONS } from '../music/notation';
 import { bornerA4 } from '../music/notes';
@@ -34,6 +35,9 @@ import { contenuNiveau } from './niveaux';
 export const CLE_STOCKAGE = 'fretmap.v1';
 /** Copie du contenu illisible trouvé au chargement, pour ne pas perdre une progression en silence. */
 export const CLE_ILLISIBLE = 'fretmap.v1.illisible';
+
+/** Langue de l'interface, à part de la progression (elle ne suit ni l'export ni l'import). */
+export const CLE_LANGUE = 'fretmap.langue';
 
 export type Stockage = Pick<Storage, 'getItem' | 'setItem'>;
 export type EtatChargement = 'vide' | 'ok' | 'corrompu' | 'indisponible';
@@ -245,4 +249,21 @@ export function nomFichierExport(date: Date): string {
   const deuxChiffres = (n: number) => String(n).padStart(2, '0');
   const jour = `${date.getFullYear()}-${deuxChiffres(date.getMonth() + 1)}-${deuxChiffres(date.getDate())}`;
   return `fretmap-progression-${jour}.json`;
+}
+
+/** Français tant que l'anglais n'a pas été choisi. */
+export function chargerLangue(stockage: Stockage | null): Langue {
+  try {
+    return stockage?.getItem(CLE_LANGUE) === 'en' ? 'en' : 'fr';
+  } catch {
+    return 'fr';
+  }
+}
+/** Sans stockage, la langue choisie tient jusqu'à la fermeture de la page. */
+export function sauverLangue(stockage: Stockage | null, langue: Langue): void {
+  try {
+    stockage?.setItem(CLE_LANGUE, langue);
+  } catch {
+    // Stockage plein ou bloqué : rien à signaler, le choix reste à l'écran.
+  }
 }

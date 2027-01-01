@@ -8,6 +8,7 @@
   import Mode2 from './ui/ecrans/Mode2.svelte';
   import Reglages from './ui/ecrans/Reglages.svelte';
   import Statistiques from './ui/ecrans/Statistiques.svelte';
+  import { appliquerLangue } from './ui/textes';
 
   interface Props {
     /** Stockage de la progression ; localStorage par défaut (injectable pour les tests). */
@@ -20,6 +21,7 @@
 
   // svelte-ignore state_referenced_locally
   const etat = new EtatApp(stockage);
+  appliquerLangue(etat.langue);
 
   // Routage simple entre écrans (spec §7).
   type Ecran = 'accueil' | Destination;
