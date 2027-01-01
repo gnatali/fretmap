@@ -354,6 +354,11 @@ Règles :
 - Bouton « Installer sur l'écran d'accueil » sur l'accueil et dans les réglages, seulement quand le navigateur permet l'installation (événement `beforeinstallprompt`, Chrome). Sinon, les réglages disent comment faire depuis le menu du navigateur, ou que l'application est installée.
 - Après une première visite, l'application s'ouvre sans réseau (service worker, `hors-ligne/sw.js`). Avec du réseau, la page vient toujours du site : une nouvelle version s'affiche à l'ouverture suivante. Les POC publiés sous le site ne sont pas gardés hors ligne.
 
+**Compteur de visites** (`src/visites.ts`)
+- GoatCounter, sans cookie : pages vues, provenance, pays, navigateur, taille d'écran. Rien sur les parties ni la progression. Seule l'application est comptée, pas les POC, et seulement sur le site public.
+- Inactif tant que `CODE_GOATCOUNTER` est vide. Le script est une version figée, contrôlée par son empreinte.
+- Une visite sans réseau n'est pas comptée. Ouvrir le site avec `#toggle-goatcounter` exclut le navigateur utilisé, ou le compte de nouveau.
+
 **Accessibilité**
 - Contrastes WCAG AA au minimum.
 - Couleur jamais seule : une bonne réponse est aussi signalée par une icône et un texte.
@@ -381,6 +386,7 @@ fretmap/
     ├── src/
     │   ├── main.ts                  # Point d'entrée : monte App.svelte
     │   ├── App.svelte               # Routage simple entre écrans
+    │   ├── visites.ts               # Compteur de visites (GoatCounter)
     │   ├── etat.svelte.ts           # État de l'application : progression chargée, réponses et réglages enregistrés
     │   ├── audio/                   # Copié du POC sans modification
     │   │   ├── micro.ts
