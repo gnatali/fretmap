@@ -613,18 +613,25 @@
     font-size: 24px;
     color: #ffc83d;
   }
+  /* Phrase d'un boss : quatre notes de front, dièses compris, sur un téléphone de 360 px. */
+  .demande.riff {
+    gap: 4px;
+  }
   .demande.riff .note {
     display: grid;
+    flex: 0 1 92px;
     justify-items: center;
     gap: 0;
-    padding: 4px 10px;
+    padding: 4px 2px;
     opacity: 0.55;
   }
   .demande.riff .nom-note {
-    font-size: 30px;
+    gap: 5px;
+    font-size: 27px;
   }
   .demande.riff em {
     font-size: 17px;
+    white-space: nowrap;
   }
   .demande.riff .courante {
     opacity: 1;
@@ -633,6 +640,39 @@
   .demande.riff .faite {
     opacity: 0.25;
     text-decoration: line-through;
+  }
+  .phase {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    height: 28px;
+    padding: 4px 12px 0;
+    color: #7df0ff;
+    font-family: Lexend, sans-serif;
+    font-size: 16px;
+  }
+  .phase.couplet {
+    color: #ff8a8a;
+  }
+  .demande.annonce-air strong {
+    color: #ffc83d;
+    font-size: 20px;
+    text-align: center;
+  }
+  .demande.annonce-air.couplet strong {
+    color: #ff8a8a;
+  }
+  .demande.annonce-air button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    background: #4b3a63;
+    color: #fff6e0;
+    font: inherit;
+    font-size: 17px;
+  }
+  .coeurs.soin {
+    animation: sauter 0.35s 2;
   }
   .demande.rate {
     color: #ff8a8a;

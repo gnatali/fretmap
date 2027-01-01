@@ -19,12 +19,29 @@ import {
   remonter,
 } from '../commun/ui';
 import { noteDePosition, type Position } from '../../music/manche';
-import { COEURS, COMBATS, Duel, MONDES, combatOuvert, type Combat, type EvenementDuel } from './regles';
+import {
+  COEURS,
+  COMBATS,
+  Duel,
+  MONDES,
+  combatOuvert,
+  type Affrontement,
+  type Combat,
+  type EvenementDuel,
+} from './regles';
+import { DuelBoss, TEMPS_ENTREE } from './boss';
+import { jouerAir } from './melodies';
 import { SceneDuel, teinter } from './scene';
 import { t } from '../../langue';
 import { nomDe } from './noms';
 import { dessinerDecor } from './decor';
 import { dessinerMonstre } from './sprites';
+
+/** Notes d'une phrase de boss affichées à la fois. */
+const NOTES_PAR_PAGE = 4;
+/** Écart entre les répétitions d'une note de la mélodie, jouées d'une seule touche. */
+const REPETITION_MS = 170;
+const titreAir = (jeu: DuelBoss) => t(jeu.melodie.titre, jeu.melodie.titreAnglais);
 
 const nomA = (p: Position) => nomCourt(noteDePosition(p).nom);
 
@@ -129,7 +146,6 @@ function lancerCombat(
   rejouer: (c: Combat) => void,
 ): () => void {
   const { sons, progression } = app;
-  const monde = MONDES[combat.monde]!;
   const canvas = h('canvas', { class: 'scene', 'aria-hidden': 'true' });
   const coeurs = h('span', { class: 'coeurs', role: 'img' });
   const vie = h('i');
@@ -137,12 +153,17 @@ function lancerCombat(
   const serie = h('span', { class: 'serie' });
   const demande = h('div', { class: 'demande', 'aria-live': 'polite' });
   const jauge = h('div', { class: 'temps' }, temps);
-  const grille = creerGrille(monde.caseMin, monde.caseMax, (p) => {
-    if (!boucle.pause) traiter(jeu.toucher(p, boucle.t));
-  });
+  const phase = h('div', { class: 'phase' });
+  const grilleDe = (monde: number) =>
+    creerGrille(MONDES[monde]!.caseMin, MONDES[monde]!.caseMax, (p) => {
+      if (!boucle.pause) traiter(jeu.toucher(p, boucle.t));
+    });
+  // Un boss commence dans la zone du premier monde, et change de zone d'une étape à l'autre.
+  let zone = combat.boss ? 0 : combat.monde;
+  let grille = grilleDe(zone);
   const scene = new SceneDuel(canvas, combat);
   const manquees = new Map<string, Position>();
-  const carnet = new Carnet('duel', { combat: combat.id, dieses }, app.ranger);
+  const carnet = new Carnet('duel', { combat: combat.id, dieses, ...(combat.boss && { melodie: true }) }, app.ranger);
   /** Début de la réponse en cours : note demandée, ou dernière erreur. */
   let depuisMs = 0;
   const noter = (attendue: Position, juste: boolean, touchee: Position | null) => {
@@ -152,11 +173,20 @@ function lancerCombat(
     app.statistique(attendue, juste, tempsMs);
   };
   let erreurSurNote = false;
+  /** Boss : réponses rapides, qui rapportent des points au lieu de dégâts. */
+  let rapides = 0;
   let finMs = Infinity;
   let bilan: Extract<EvenementDuel, { type: 'fin' }> | null = null;
 
+  /** Notes de la mélodie à faire entendre, à l'heure du jeu : elles s'arrêtent avec la pause. */
+  let air: { midi: number; aMs: number }[] = [];
+  const programmer = (notes: readonly { midi: number; aMs: number }[], debutMs: number) => {
+    air = notes.map((n) => ({ midi: n.midi, aMs: debutMs + n.aMs }));
+  };
+
   const boucle = lancerBoucle((t, dt) => {
     if (!boucle.pause) {
+      while (air.length > 0 && air[0]!.aMs <= t) sons.note(air.shift()!.midi);
       traiter(jeu.avancer(t));
       if (t >= finMs) {
         finMs = Infinity;
@@ -169,7 +199,9 @@ function lancerCombat(
     scene.solo = jeu.enSolo && !jeu.terminee;
     scene.dessiner(t, dt);
   });
-  const jeu = new Duel(combat, dieses, 700, (p) => poidsTirage(progression.maitrise, 'placer', p, Date.now()));
+  const poids = (p: Position) => poidsTirage(progression.maitrise, 'placer', p, Date.now());
+  const boss = combat.boss ? new DuelBoss(combat, dieses, 700, poids) : null;
+  const jeu: Affrontement = boss ?? new Duel(combat, dieses, 700, poids);
   const memoriser = (p: Position, juste: boolean, rapide: boolean) =>
     apprendre(progression.maitrise, 'placer', p, { juste, rapide }, Date.now());
 
@@ -182,7 +214,7 @@ function lancerCombat(
       }),
     );
     coeurs.setAttribute('aria-label', t(`${jeu.coeurs} vies`, `${jeu.coeurs} lives`));
-    vie.style.transform = `scaleX(${jeu.pv / combat.pv})`;
+    vie.style.transform = `scaleX(${jeu.pv / jeu.pvMax})`;
     serie.textContent =
       jeu.serie >= 2 ? (jeu.enSolo ? t('Solo ! ×', 'Solo! ×') + jeu.serie : t('Série ×', 'Streak ×') + jeu.serie) : '';
     serie.classList.toggle('solo', jeu.enSolo);
@@ -198,15 +230,83 @@ function lancerCombat(
   };
   const peindreDemande = () => {
     if (!jeu.question) return;
-    demande.className = `demande${jeu.question.length > 1 ? ' riff' : ''}`;
+    // Une phrase se lit par pages : la note à jouer avance de gauche à droite.
+    const page = Math.floor(Math.min(jeu.rang, jeu.question.length - 1) / NOTES_PAR_PAGE) * NOTES_PAR_PAGE;
+    demande.className = `demande${boss ? ' riff' : ''}`;
     demande.replaceChildren(
-      ...jeu.question.map((p, i) =>
-        h(
-          'span',
-          { class: `note${i < jeu.rang ? ' faite' : i === jeu.rang ? ' courante' : ''}` },
-          nomDouble(noteDePosition(p).nom),
-          h('em', {}, t(`corde ${p.corde}`, `string ${p.corde}`)),
+      ...jeu.question
+        .slice(page, page + NOTES_PAR_PAGE)
+        .map((p, i) =>
+          h(
+            'span',
+            { class: `note${page + i < jeu.rang ? ' faite' : page + i === jeu.rang ? ' courante' : ''}` },
+            nomDouble(noteDePosition(p).nom),
+            h('em', {}, t(`corde ${p.corde}`, `string ${p.corde}`)),
+          ),
         ),
+    );
+    peindrePhase();
+  };
+  /** Boss : où on en est dans l'air, et la zone du manche. */
+  const peindrePhase = () => {
+    if (!boss?.etape) return;
+    const { genre, monde, numero, touches } = boss.etape;
+    const { caseMin, caseMax } = MONDES[monde]!;
+    const cases = t(`cases ${caseMin} à ${caseMax}`, `frets ${caseMin} to ${caseMax}`);
+    const quoi =
+      genre === 'refrain'
+        ? t(`Refrain ${numero} sur ${boss.nombreRefrains}`, `Chorus ${numero} of ${boss.nombreRefrains}`)
+        : t('Couplet : il attaque', 'Verse: it attacks');
+    phase.className = `phase ${genre}`;
+    phase.replaceChildren(
+      h('span', {}, `${quoi}, ${cases}`),
+      h('span', {}, `${Math.min(boss.rang + 1, touches.length)}/${touches.length}`),
+    );
+  };
+  /** Le boss entre en jouant le début de son air. */
+  const annoncerAir = () => {
+    programmer(jouerAir(boss!.melodie, TEMPS_ENTREE).notes, boucle.t);
+    phase.className = 'phase refrain';
+    phase.replaceChildren(
+      h('span', {}, t('Écoute sa mélodie, puis reprends-la', 'Listen to its tune, then play it back')),
+    );
+    demande.className = 'demande annonce-air';
+    demande.replaceChildren(
+      h('strong', {}, titreAir(boss!)),
+      h(
+        'button',
+        {
+          type: 'button',
+          onclick: () => {
+            if (boucle.pause) return;
+            air = [];
+            boss!.passer(boucle.t);
+          },
+        },
+        t('Passer', 'Skip'),
+      ),
+    );
+  };
+  const annoncerEtape = () => {
+    const { genre, monde, numero } = boss!.etape!;
+    if (monde !== zone) {
+      zone = monde;
+      const nouvelle = grilleDe(zone);
+      grille.el.replaceWith(nouvelle.el);
+      grille = nouvelle;
+    }
+    viser();
+    peindrePhase();
+    demande.className = `demande annonce-air ${genre}`;
+    demande.replaceChildren(
+      h(
+        'strong',
+        {},
+        genre === 'couplet'
+          ? t('Pare ses attaques !', 'Block its attacks!')
+          : numero === boss!.nombreRefrains
+            ? t('Dernier refrain !', 'Final chorus!')
+            : t('Reprends la mélodie !', 'Play the tune!'),
       ),
     );
   };
@@ -221,7 +321,12 @@ function lancerCombat(
 
   const traiter = (evenements: EvenementDuel[]) => {
     for (const e of evenements) {
-      if (e.type === 'question') {
+      if (e.type === 'entree') {
+        annoncerAir();
+      } else if (e.type === 'etape') {
+        air = [];
+        annoncerEtape();
+      } else if (e.type === 'question') {
         depuisMs = boucle.t;
         erreurSurNote = false;
         peindreDemande();
@@ -229,10 +334,20 @@ function lancerCombat(
       } else if (e.type === 'touche') {
         noter(e.position, true, e.position);
         if (e.propre) memoriser(e.position, true, e.critique);
-        sons.note(noteDePosition(e.position).midi);
-        sons.sort(e.critique);
+        const { midi } = noteDePosition(e.position);
+        sons.note(midi);
+        if (boss) {
+          // La mélodie reste nette : les répétitions, et le bruit du sort à la fin d'une phrase seulement.
+          programmer(
+            Array.from({ length: (e.repetitions ?? 1) - 1 }, (_, i) => ({ midi, aMs: (i + 1) * REPETITION_MS })),
+            boucle.t,
+          );
+          if (e.critique) rapides++;
+          if (e.phrase) sons.sort(e.phrase === 'parfaite');
+        } else sons.sort(e.critique);
         etiqueter(e.position, 'juste', 600);
-        scene.sort(e.degats, e.critique, jeu.pv === 0);
+        scene.sort(e.degats, boss ? e.phrase === 'parfaite' : e.critique, jeu.pv === 0);
+        if (e.soin) animer(coeurs, 'soin', 700);
         erreurSurNote = false;
         peindreDemande();
         viser();
@@ -270,6 +385,8 @@ function lancerCombat(
         finMs = boucle.t + 1500;
         viser();
         demande.replaceChildren();
+        phase.replaceChildren();
+        if (boss && e.victoire) programmer(jouerAir(boss.melodie).notes, boucle.t + 900);
       }
     }
     if (evenements.length > 0) peindreEtat();
@@ -279,12 +396,13 @@ function lancerCombat(
     const { victoire, etoiles } = bilan!;
     const cle = combat.id + (dieses ? '#' : '');
     const avant = progression.duel[cle] ?? 0;
-    const points = jeu.justes * 10 + etoiles * 50 + (combat.boss && victoire ? 100 : 0);
+    const points = jeu.justes * 10 + etoiles * 50 + (combat.boss && victoire ? 100 : 0) + rapides * 5;
     progression.duel[cle] = Math.max(avant, etoiles);
     const jour = finirPartie(progression, 'duel', points, new Date());
     carnet.clore({ victoire, etoiles, coeurs: jeu.coeurs, justes: jeu.justes, erreurs: jeu.erreurs });
     app.sauver();
-    if (victoire) sons.accord([52, 59, 64, 68, 71, 76]);
+    // Un boss vaincu laisse entendre son air entier, au bon rythme.
+    if (victoire && !boss) sons.accord([52, 59, 64, 68, 71, 76]);
     const suivant = COMBATS[COMBATS.indexOf(combat) + 1];
     racine.append(
       h(
@@ -298,6 +416,16 @@ function lancerCombat(
             : t(`${nomDe(combat)} a gagné…`, `${nomDe(combat)} won…`),
         ),
         victoire && rangeeEtoiles(etoiles),
+        victoire &&
+          boss &&
+          h(
+            'p',
+            { class: 'air' },
+            t(
+              `Tu as joué « ${titreAir(boss)} », de ${boss.melodie.auteur}`,
+              `You played “${titreAir(boss)}” by ${boss.melodie.auteur}`,
+            ),
+          ),
         h(
           'p',
           {},
@@ -351,7 +479,7 @@ function lancerCombat(
       ),
       h('div', { class: 'ennemi' }, h('span', {}, nomDe(combat)), h('div', { class: 'vie' }, vie)),
     ),
-    h('div', { class: 'commande' }, demande, jauge),
+    h('div', { class: 'commande' }, boss && phase, demande, jauge),
     grille.el,
   );
   peindreEtat();

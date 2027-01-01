@@ -27,6 +27,7 @@ export interface Combat {
   teinte: number;
   cordes: readonly NumeroCorde[];
   boss: boolean;
+  /** Vie du monstre ; celle d'un boss vient de sa mélodie (`boss.ts`). */
   pv: number;
   delaiMs: number;
 }
@@ -62,65 +63,101 @@ export const COEURS = 3;
 export const RAPIDE_MS = 2500;
 /** Série à partir de laquelle la guitare est « en solo » : un dégât de plus. */
 export const SERIE_SOLO = 5;
-/** Notes d'un riff de boss, dégâts de la dernière si le riff est sans faute. */
-export const NOTES_RIFF = 3;
-export const DEGATS_RIFF = 3;
 /** Part du temps perdue à chaque mauvaise case. */
 export const PERTE_ERREUR = 0.2;
 /** Mauvaises cases avant que la bonne s'allume. */
 export const ERREURS_AVANT_AIDE = 2;
-const PAUSE_JUSTE_MS = 650;
-const PAUSE_ATTAQUE_MS = 2200;
+export const PAUSE_JUSTE_MS = 650;
+export const PAUSE_ATTAQUE_MS = 2200;
 
-export function positionsDuCombat(combat: Combat, dieses: boolean): Position[] {
-  const { caseMin, caseMax } = MONDES[combat.monde]!;
-  return combat.cordes.flatMap((corde) =>
+export function positionsDuMonde(
+  monde: number,
+  dieses: boolean,
+  cordes: readonly NumeroCorde[] = NUMEROS_CORDES,
+): Position[] {
+  const { caseMin, caseMax } = MONDES[monde]!;
+  return cordes.flatMap((corde) =>
     Array.from({ length: caseMax - caseMin + 1 }, (_, i): Position => ({ corde, case: caseMin + i })).filter(
       (p) => dieses || !noteDePosition(p).nom.includes('#'),
     ),
   );
 }
 
+export const positionsDuCombat = (combat: Combat, dieses: boolean): Position[] =>
+  positionsDuMonde(combat.monde, dieses, combat.cordes);
+
 /** Combat ouvert : le premier de chaque monde après le boss du précédent, les autres après celui d'avant. */
 export function combatOuvert(index: number, etoiles: Record<string, number>, dieses: boolean): boolean {
   return index === 0 || (etoiles[COMBATS[index - 1]!.id + (dieses ? '#' : '')] ?? 0) > 0;
 }
 
+/** 3 étoiles : aucun coup reçu et deux erreurs au plus ; 2 : un seul coup ; 1 : gagné. */
+export const etoilesDuCombat = (victoire: boolean, coups: number, erreurs: number): number =>
+  !victoire ? 0 : coups === 0 && erreurs <= 2 ? 3 : coups <= 1 ? 2 : 1;
+
 export type EvenementDuel =
+  /** Boss : il entre en jouant le début de son air, puis annonce chaque refrain et chaque couplet. */
+  | { type: 'entree' }
+  | { type: 'etape' }
   | { type: 'question' }
   | {
       type: 'touche';
       position: Position;
       degats: number;
       critique: boolean;
-      riff: boolean;
       propre: boolean;
       tempsMs: number;
+      /** Boss : nombre de fois que la mélodie répète la note. */
+      repetitions?: number;
+      /** Boss : la note finit une phrase, avec ou sans faute. */
+      phrase?: 'finie' | 'parfaite' | null;
+      /** Boss : un cœur regagné. */
+      soin?: boolean;
     }
   | { type: 'erreur'; position: Position; aide: boolean }
   | { type: 'attaque'; solution: Position }
   | { type: 'fin'; victoire: boolean; etoiles: number };
 
-export class Duel {
+/** Ce que l'écran lit d'un combat, contre un monstre ou contre un boss. */
+export interface Affrontement {
+  readonly pvMax: number;
+  readonly pv: number;
+  readonly coeurs: number;
+  readonly serie: number;
+  readonly meilleureSerie: number;
+  readonly erreurs: number;
+  readonly justes: number;
+  /** Notes demandées (une, ou une phrase de boss) et rang de celle à jouer. */
+  readonly question: readonly Position[] | null;
+  readonly rang: number;
+  readonly terminee: boolean;
+  readonly attendue: Position | null;
+  readonly enSolo: boolean;
+  /** Temps restant avant l'attaque, de 1 à 0. */
+  tempsRestant(tMs: number): number;
+  avancer(tMs: number): EvenementDuel[];
+  toucher(position: Position, tMs: number): EvenementDuel[];
+}
+
+/** Combat contre un monstre ordinaire ; celui des boss est dans `boss.ts`. */
+export class Duel implements Affrontement {
   readonly positions: readonly Position[];
+  readonly pvMax: number;
   pv: number;
   coeurs = COEURS;
   serie = 0;
   meilleureSerie = 0;
   erreurs = 0;
   justes = 0;
-  /** Notes demandées (une, ou trois pour un riff de boss) et rang de celle à jouer. */
   question: Position[] | null = null;
   rang = 0;
   terminee = false;
   aide = false;
-  private debutMs = 0;
   private echeanceMs = 0;
   private dureeMs = 1;
   private prochaineMs: number;
   private depuisMs = 0;
   private erreursNote = 0;
-  private erreursQuestion = 0;
   /** Notes manquées : redemandées en priorité deux questions plus tard. */
   private revenantes: { position: Position; dans: number }[] = [];
   private recentes: Position[] = [];
@@ -133,7 +170,7 @@ export class Duel {
     private readonly hasard: () => number = Math.random,
   ) {
     this.positions = positionsDuCombat(combat, dieses);
-    this.pv = combat.pv;
+    this.pvMax = this.pv = combat.pv;
     this.prochaineMs = debutMs;
   }
 
@@ -143,7 +180,6 @@ export class Duel {
   get enSolo(): boolean {
     return this.serie >= SERIE_SOLO;
   }
-  /** Temps restant avant l'attaque, de 1 à 0. */
   tempsRestant(tMs: number): number {
     if (!this.question) return 1;
     return Math.max(0, Math.min(1, (this.echeanceMs - tMs) / this.dureeMs));
@@ -174,7 +210,6 @@ export class Duel {
     if (!memePosition(position, attendue)) {
       this.erreurs++;
       this.erreursNote++;
-      this.erreursQuestion++;
       this.serie = 0;
       this.echeanceMs -= this.dureeMs * PERTE_ERREUR;
       this.aide = this.erreursNote >= ERREURS_AVANT_AIDE;
@@ -187,10 +222,9 @@ export class Duel {
     this.serie = propre ? this.serie + 1 : 0;
     this.meilleureSerie = Math.max(this.meilleureSerie, this.serie);
     if (!propre) this.manquee(attendue);
-    const riff = this.question!.length > 1 && this.rang === this.question!.length - 1 && this.erreursQuestion === 0;
-    const degats = 1 + (critique ? 1 : 0) + (this.enSolo ? 1 : 0) + (riff ? DEGATS_RIFF : 0);
+    const degats = 1 + (critique ? 1 : 0) + (this.enSolo ? 1 : 0);
     this.pv = Math.max(0, this.pv - degats);
-    const evenements: EvenementDuel[] = [{ type: 'touche', position, degats, critique, riff, propre, tempsMs }];
+    const evenements: EvenementDuel[] = [{ type: 'touche', position, degats, critique, propre, tempsMs }];
     this.rang++;
     this.erreursNote = 0;
     this.aide = false;
@@ -209,35 +243,27 @@ export class Duel {
   }
 
   private demander(tMs: number): void {
-    const nombre = this.combat.boss ? NOTES_RIFF : 1;
-    this.question = [];
-    for (let i = 0; i < nombre; i++) {
-      for (const r of this.revenantes) r.dans--;
-      const retour = this.revenantes.findIndex(
-        (r) => r.dans <= 0 && !this.recentes.some((p) => memePosition(p, r.position)),
-      );
-      const position =
-        retour >= 0
-          ? this.revenantes.splice(retour, 1)[0]!.position
-          : tirer(this.positions, this.poids, this.hasard, this.recentes);
-      this.question.push(position);
-      this.recentes = [...this.recentes, position].slice(-2);
-    }
+    for (const r of this.revenantes) r.dans--;
+    const retour = this.revenantes.findIndex(
+      (r) => r.dans <= 0 && !this.recentes.some((p) => memePosition(p, r.position)),
+    );
+    const position =
+      retour >= 0
+        ? this.revenantes.splice(retour, 1)[0]!.position
+        : tirer(this.positions, this.poids, this.hasard, this.recentes);
+    this.question = [position];
+    this.recentes = [...this.recentes, position].slice(-2);
     this.rang = 0;
     this.erreursNote = 0;
-    this.erreursQuestion = 0;
     this.aide = false;
-    this.debutMs = tMs;
     this.depuisMs = tMs;
-    // Un riff laisse 60 % du temps d'une note pour chacune de ses notes.
-    this.dureeMs = this.combat.delaiMs * (nombre > 1 ? nombre * 0.6 : 1);
-    this.echeanceMs = this.debutMs + this.dureeMs;
+    this.dureeMs = this.combat.delaiMs;
+    this.echeanceMs = tMs + this.dureeMs;
   }
 
   private finir(victoire: boolean): EvenementDuel {
     this.terminee = true;
     this.question = null;
-    const etoiles = !victoire ? 0 : this.coeurs === COEURS && this.erreurs <= 2 ? 3 : this.coeurs >= 2 ? 2 : 1;
-    return { type: 'fin', victoire, etoiles };
+    return { type: 'fin', victoire, etoiles: etoilesDuCombat(victoire, COEURS - this.coeurs, this.erreurs) };
   }
 }

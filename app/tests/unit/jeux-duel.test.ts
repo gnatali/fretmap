@@ -4,7 +4,7 @@ import { COMBATS, Duel, MONDES, combatOuvert, positionsDuCombat, type EvenementD
 import { noteDePosition, type Position } from '../../src/music/manche';
 import { suite } from '../../src/jeux/commun/ui';
 
-const [premier, , , boss] = COMBATS;
+const premier = COMBATS[0];
 const nouveau = (combat = premier!, hasard = suite(1)) => {
   const d = new Duel(combat, false, 0, () => 1, hasard);
   d.avancer(0);
@@ -63,23 +63,15 @@ describe('duel', () => {
     expect(suivantes.some((p) => memePosition(p, manquee))).toBe(true);
     expect(memePosition(suivantes[0]!, manquee)).toBe(false);
   });
-  it('se gagne sans faute avec trois étoiles, boss et riffs compris', () => {
-    for (const combat of [premier!, boss!]) {
-      const d = nouveau(combat);
-      let t = 0;
-      let fin: EvenementDuel | undefined;
-      let riffs = 0;
-      while (!fin) {
-        t += 700;
-        d.avancer(t);
-        if (!d.attendue) continue;
-        const e = d.toucher(d.attendue, t);
-        riffs += e.filter((x) => x.type === 'touche' && x.riff).length;
-        fin = e.find((x) => x.type === 'fin');
-      }
-      expect(fin).toMatchObject({ victoire: true, etoiles: 3 });
-      expect(riffs > 0).toBe(combat.boss);
+  it('se gagne sans faute avec trois étoiles', () => {
+    const d = nouveau();
+    let t = 0;
+    let fin: EvenementDuel | undefined;
+    while (!fin) {
+      d.avancer((t += 700));
+      if (d.attendue) fin = d.toucher(d.attendue, t).find((x) => x.type === 'fin');
     }
+    expect(fin).toMatchObject({ victoire: true, etoiles: 3 });
   });
   it('ouvre les combats un par un, à part avec les dièses', () => {
     expect(combatOuvert(0, {}, false)).toBe(true);

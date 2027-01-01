@@ -77,3 +77,20 @@ test('en anglais, l’écran de fin de chaque jeu est traduit', async ({ page })
   }).toPass({ intervals: [100], timeout: 25_000 });
   expect(await fini.innerText()).not.toMatch(FRANCAIS);
 });
+
+test('en anglais, un combat de boss est traduit', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('fretmap.v1'))
+      localStorage.setItem('fretmap.v1', JSON.stringify({ version: 5, jeux: { duel: { '1-3': 1 } } }));
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('button', { name: /Guardians of the Fretboard/ }).click();
+  await page.getByRole('button', { name: 'Fight Ampmaw' }).click();
+  await expect(page.getByText('Ode to Joy')).toBeVisible();
+  expect(await page.locator('.commande').innerText()).not.toMatch(FRANCAIS);
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByText('Chorus 1 of 3, frets 0 to 4')).toBeVisible();
+  await expect(page.locator('.case[data-bonne]')).toHaveCount(1);
+  expect(await page.locator('.commande').innerText()).not.toMatch(FRANCAIS);
+});

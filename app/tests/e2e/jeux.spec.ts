@@ -69,6 +69,51 @@ test('duel : une mauvaise case dit la note touchée, la pause arrête le temps',
   await expect.poll(temps).not.toBe(avant);
 });
 
+/** Ouvre tous les combats, comme si chacun avait été gagné. */
+async function toutOuvrir(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const duel = Object.fromEntries([1, 2, 3].flatMap((m) => [1, 2, 3, 4].map((c) => [`${m}-${c}`, 1])));
+    if (!localStorage.getItem('fretmap.v1'))
+      localStorage.setItem('fretmap.v1', JSON.stringify({ version: 5, jeux: { duel } }));
+  });
+}
+
+test('boss : il joue son air, change de zone, et se gagne en reprenant la mélodie', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 360, height: 640 });
+  await toutOuvrir(page);
+  await ouvrir(page, DUEL);
+  await page.getByRole('button', { name: 'Combattre Le Maestro' }).click();
+  await expect(page.getByText('Dans l’antre du roi de la montagne')).toBeVisible();
+  await page.getByRole('button', { name: 'Passer' }).click();
+  await expect(page.getByText('Refrain 1 sur 3, cases 0 à 4')).toBeVisible();
+  await expect(page.locator('.case[data-bonne]')).toHaveCount(1);
+  const derniere = (await page.locator('.case').last().boundingBox())!;
+  expect(derniere.height).toBeGreaterThanOrEqual(44);
+  expect(derniere.y + derniere.height).toBeLessThanOrEqual(640);
+  expect(await page.locator('.demande').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+
+  // Chaque note tient sur ses deux lignes.
+  for (const note of await page.locator('.demande .note').all())
+    expect((await note.boundingBox())!.height).toBeLessThanOrEqual(74);
+
+  const phases = new Set<string>();
+  await expect(async () => {
+    const cible = page.locator('.case[data-bonne]').first();
+    if (await cible.count()) await cible.dispatchEvent('pointerdown', {}, { timeout: 300 }).catch(() => {});
+    phases.add((await page.locator('.phase').innerText()).split('\n')[0]!);
+    await expect(page.getByRole('dialog', { name: 'Résultat' })).toBeVisible({ timeout: 30 });
+  }).toPass({ intervals: [30], timeout: 45_000 });
+  for (const phase of [
+    'Couplet : il attaque, cases 0 à 4',
+    'Refrain 2 sur 3, cases 5 à 8',
+    'Refrain 3 sur 3, cases 9 à 12',
+  ])
+    expect([...phases]).toContain(phase);
+  await expect(page.getByRole('heading', { name: 'Le Maestro est vaincu !' })).toBeVisible();
+  await expect(page.getByText(/Tu as joué « Dans l’antre du roi de la montagne », de Grieg/)).toBeVisible();
+});
+
 test('course : une bonne porte rapporte, trois chocs finissent la course', async ({ page }) => {
   await ouvrir(page, COURSE);
   await page.getByRole('button', { name: 'Démarrer' }).click();
