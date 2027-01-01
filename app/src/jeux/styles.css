@@ -1084,6 +1084,10 @@
     color: var(--teinte);
     text-shadow: 0 0 5px #000;
   }
+  .ciel .sonne span {
+    color: #fff;
+    font-size: 18px;
+  }
   .ciel .faux span,
   .ciel .manquee span {
     width: 38px;

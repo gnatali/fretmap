@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { JOUR } from '../../src/jeux/commun/maitrise';
-import { Constellation, eclat, etoilesDe, octaveDepuis, trace, type EvenementCiel } from '../../src/jeux/ciel/regles';
+import {
+  Constellation,
+  duGraveALAigu,
+  eclat,
+  etoilesDe,
+  liens,
+  octaveDepuis,
+  type EvenementCiel,
+} from '../../src/jeux/ciel/regles';
 import { noteDePosition, positions, type Position } from '../../src/music/manche';
 import { NOMS_NOTES } from '../../src/music/notes';
 
+const cle = (p: Position) => `${p.corde}-${p.case}`;
 const jouer = (pasMs: number, erreurs = 0) => {
   const c = new Constellation('C', 0);
   let fin: EvenementCiel | undefined;
@@ -16,11 +25,24 @@ describe('constellations', () => {
   it('couvrent tout le manche, chaque position une seule fois', () => {
     const toutes = NOMS_NOTES.flatMap(etoilesDe);
     expect(toutes).toHaveLength(positions().length);
-    for (const n of NOMS_NOTES) {
-      expect(new Set(etoilesDe(n).map((p) => p.corde)).size).toBe(6);
-      const cle = (p: Position) => `${p.corde}-${p.case}`;
-      expect(trace(n).map(cle).sort()).toEqual(etoilesDe(n).map(cle).sort());
+    for (const n of NOMS_NOTES) expect(new Set(etoilesDe(n).map((p) => p.corde)).size).toBe(6);
+  });
+  it.each(NOMS_NOTES)('relient toutes les étoiles de %s par octaves et mêmes hauteurs', (n) => {
+    const tous = liens(n);
+    for (const { de, vers, sorte } of tous) {
+      expect(noteDePosition(vers).midi - noteDePosition(de).midi).toBe(sorte === 'octave' ? 12 : 0);
+      expect(de.corde - vers.corde).toBe(sorte === 'octave' ? 2 : 1);
     }
+    const atteintes = new Set([cle(etoilesDe(n)[0]!)]);
+    for (let avant = 0; avant < atteintes.size;) {
+      avant = atteintes.size;
+      for (const { de, vers } of tous)
+        if (atteintes.has(cle(de)) || atteintes.has(cle(vers))) atteintes.add(cle(de)).add(cle(vers));
+    }
+    expect([...atteintes].sort()).toEqual(etoilesDe(n).map(cle).sort());
+  });
+  it('sonnent du grave à l’aigu, la corde grave d’abord à hauteur égale', () => {
+    expect(duGraveALAigu('E').map(cle)).toEqual(['6-0', '6-12', '5-7', '4-2', '3-9', '2-5', '1-0', '1-12']);
   });
   it('donnent des étoiles selon les erreurs et la vitesse', () => {
     expect(jouer(2000)).toMatchObject({ reussie: true, etoiles: 3 });

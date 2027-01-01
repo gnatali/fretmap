@@ -1,8 +1,9 @@
 // Ciel des constellations : nuit, voie lactée, montagnes et observatoire, étoiles allumées, traits qui les relient.
 import type { Position } from '../../music/manche';
 import { NOMS_NOTES, type NomNote } from '../../music/notes';
+import { memePosition } from '../commun/maitrise';
 import { Particules, preparer, suite } from '../commun/ui';
-import { trace, type FormeOctave } from './regles';
+import { etoilesDe, liens, type FormeOctave, type Lien } from './regles';
 
 /** Une teinte d'étoile par note, dans l'ordre chromatique. */
 const TEINTES = [
@@ -20,6 +21,32 @@ const TEINTES = [
   '#e6ef94',
 ];
 export const teinteDe = (nom: NomNote): string => TEINTES[NOMS_NOTES.indexOf(nom)]!;
+
+/** Durée du tracé des liens. */
+export const TRACE_MS = 900;
+/** Durée de l'éclat d'une étoile qui sonne. */
+const ECLAT_MS = 700;
+
+interface Point {
+  x: number;
+  y: number;
+}
+/** Octave en trait plein avec un halo, même hauteur en pointillé. */
+function tracerLien(ctx: CanvasRenderingContext2D, lien: Lien, a: Point, b: Point): void {
+  const octave = lien.sorte === 'octave';
+  ctx.setLineDash(octave ? [] : [1, 7]);
+  for (const [epaisseur, alpha] of octave ? [[9, 0.2] as const, [2.5, 1] as const] : [[2.5, 0.9] as const]) {
+    ctx.save();
+    ctx.lineWidth = epaisseur;
+    ctx.globalAlpha *= alpha;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.setLineDash([]);
+}
 
 export function etoile(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, couleur: string, t = 0): void {
   const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
@@ -46,7 +73,7 @@ export function vignette(nom: NomNote, force: number): HTMLCanvasElement {
   c.height = 216;
   c.className = 'vignette';
   const ctx = c.getContext('2d')!;
-  const points = trace(nom).map((p) => ({ x: 26 + ((6 - p.corde) * 124) / 5, y: 16 + (p.case * 184) / 12 }));
+  const point = (p: Position): Point => ({ x: 26 + ((6 - p.corde) * 124) / 5, y: 16 + (p.case * 184) / 12 });
   const teinte = teinteDe(nom);
   if (force === 0) {
     // Jamais allumée : tout le ciel du manche, sans dévoiler la réponse.
@@ -56,11 +83,9 @@ export function vignette(nom: NomNote, force: number): HTMLCanvasElement {
   }
   ctx.globalAlpha = force;
   ctx.strokeStyle = teinte;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (const p of points) ctx.lineTo(p.x, p.y);
-  ctx.stroke();
-  for (const p of points) etoile(ctx, p.x, p.y, 8, teinte);
+  ctx.lineCap = 'round';
+  for (const lien of liens(nom)) tracerLien(ctx, lien, point(lien.de), point(lien.vers));
+  for (const { x, y } of etoilesDe(nom).map(point)) etoile(ctx, x, y, 8, teinte);
   return c;
 }
 
@@ -68,9 +93,10 @@ export class SceneCiel {
   private fond: HTMLCanvasElement | null = null;
   private readonly particules = new Particules();
   private readonly points = Array.from({ length: 110 }, ((r) => () => ({ x: r(), y: r(), k: r() }))(suite(9)));
-  private allumees: { p: Position; t: number }[] = [];
-  private chemin: Position[] | null = null;
-  private tChemin = 0;
+  private allumees: { p: Position; t: number; son: number }[] = [];
+  private liens: readonly Lien[] | null = null;
+  private tLiens = 0;
+  private concert = false;
   private filante = { t: 0, x: 0.2, y: 0.1 };
   octave: (FormeOctave & { de: Position }) | null = null;
 
@@ -80,13 +106,19 @@ export class SceneCiel {
   ) {}
 
   allumer(p: Position): void {
-    this.allumees.push({ p, t: 0 });
+    this.allumees.push({ p, t: 0, son: Infinity });
     const c = this.jeu!.centre(p);
     this.particules.gerbe(c.x, c.y, 26, [teinteDe(this.jeu!.nom), '#ffffff'], 130, 30, 4);
   }
-  relier(chemin: Position[]): void {
-    this.chemin = chemin;
-    this.tChemin = 0;
+  /** Trace les liens entre les étoiles, tous à la fois. */
+  relier(liens: readonly Lien[]): void {
+    this.liens = liens;
+    this.tLiens = 0;
+  }
+  /** Fait briller plus fort l'étoile qui sonne ; les autres baissent un peu. */
+  sonner(p: Position): void {
+    this.concert = true;
+    for (const e of this.allumees) if (memePosition(e.p, p)) e.son = 0;
   }
 
   dessiner(t: number, dt: number): void {
@@ -125,36 +157,29 @@ export class SceneCiel {
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
     }
-    if (this.chemin) {
-      this.tChemin += dt;
-      const pts = this.chemin.map(centre);
-      const avance = Math.min(pts.length - 1, this.tChemin / 210);
+    if (this.liens) {
+      this.tLiens += dt;
+      const k = Math.min(1, this.tLiens / TRACE_MS);
       ctx.strokeStyle = teinte;
-      ctx.lineJoin = ctx.lineCap = 'round';
-      for (const [e, a] of [
-        [9, 0.2],
-        [2.5, 1],
-      ] as const) {
-        ctx.lineWidth = e;
-        ctx.globalAlpha = a;
-        ctx.beginPath();
-        ctx.moveTo(pts[0]!.x, pts[0]!.y);
-        for (let i = 1; i <= Math.ceil(avance); i++) {
-          const k = Math.min(1, avance - i + 1);
-          const de = pts[i - 1]!;
-          const a2 = pts[i]!;
-          ctx.lineTo(de.x + (a2.x - de.x) * k, de.y + (a2.y - de.y) * k);
-        }
-        ctx.stroke();
+      ctx.lineCap = 'round';
+      for (const lien of this.liens) {
+        const a = centre(lien.de);
+        const b = centre(lien.vers);
+        tracerLien(ctx, lien, a, { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
       }
-      ctx.globalAlpha = 1;
     }
     for (const e of this.allumees) {
       e.t += dt;
+      e.son += dt;
       const c = centre(e.p);
       const naissance = Math.min(1, e.t / 220);
       const r = 12 * naissance * (1 + Math.max(0, 1 - e.t / 500) * 0.9);
-      etoile(ctx, c.x, c.y, r, teinte, t);
+      const eclat = Math.max(0, 1 - e.son / ECLAT_MS);
+      ctx.globalAlpha = this.concert ? 0.55 + 0.45 * Math.min(1, eclat * 2) : 1;
+      // Deux passes : le halo de l'étoile qui sonne s'ajoute au sien.
+      if (eclat > 0) etoile(ctx, c.x, c.y, r * (1 + eclat * 1.3), teinte, t);
+      etoile(ctx, c.x, c.y, r * (1 + eclat * 0.8), teinte, t);
+      ctx.globalAlpha = 1;
       if (e.t < 700) {
         ctx.strokeStyle = teinte;
         ctx.globalAlpha = 1 - e.t / 700;

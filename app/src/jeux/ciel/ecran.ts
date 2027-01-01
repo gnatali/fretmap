@@ -26,17 +26,21 @@ import {
   PALIT_APRES_MS,
   RAPIDE_MS,
   SOUFFLES,
+  duGraveALAigu,
   eclat,
+  liens,
   octaveDepuis,
-  trace,
   type EvenementCiel,
 } from './regles';
 import { t } from '../../langue';
-import { SceneCiel, teinteDe, vignette } from './scene';
+import { SceneCiel, TRACE_MS, teinteDe, vignette } from './scene';
 
 const nomA = (p: Position) => nomCourt(noteDePosition(p).nom);
 /** Temps sans réponse avant qu'une étoile scintille, à la première découverte d'une constellation. */
 const AIDE_MS = 5000;
+/** À la réussite : temps entre deux étoiles qui sonnent, puis avant le bilan. */
+const PAS_SON_MS = 420;
+const APRES_SON_MS = 800;
 
 export const ecranCiel: Ecran = (racine, app) => {
   let fermer = () => {};
@@ -132,7 +136,7 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
   const grille = creerGrille(0, 12, (p) => {
     if (!boucle.pause) traiter(jeu.toucher(p, boucle.t));
   });
-  const chemin = trace(nom);
+  const ordre = duGraveALAigu(nom);
   const scene = new SceneCiel(canvas, { nom, centre: (p) => centreDe(p) });
   const reste = h('p', { class: 'reste', 'aria-live': 'polite' });
   const conseil = h('p', { class: 'conseil', 'aria-live': 'polite' });
@@ -141,6 +145,8 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
   let reponseMs = 0;
   let derniereMs = 0;
   let finMs = Infinity;
+  let sonMs = Infinity;
+  let sonnees = 0;
   let bilan: Extract<EvenementCiel, { type: 'fin' }> | null = null;
 
   const centreDe = (p: Position) => {
@@ -157,6 +163,10 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
       const p = octaveVisee()?.vers ?? jeu.reste[0]!;
       animer(grille.case(p), 'aide', 2600);
     }
+    if (sonnees < ordre.length && t >= sonMs) {
+      sonMs += PAS_SON_MS;
+      sonner(ordre[sonnees++]!);
+    }
     if (t >= finMs) {
       finMs = Infinity;
       conclure();
@@ -169,6 +179,17 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
       if (o && jeu.reste.some((r) => r.corde === o.vers.corde && r.case === o.vers.case)) return { ...o, de: p };
     }
     return null;
+  };
+  /** Étoile entendue et vue en même temps, pendant le passage du grave à l'aigu. */
+  const sonner = (p: Position) => {
+    faireSonner(p);
+    scene.sonner(p);
+    animer(grille.case(p), 'sonne', PAS_SON_MS);
+  };
+  const faireSonner = (p: Position) => {
+    const { midi } = noteDePosition(p);
+    sons.note(midi);
+    sons.note(midi + 12, 'cloche', 0.35);
   };
   const peindre = () => {
     const n = jeu.reste.length;
@@ -210,8 +231,7 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
           { juste: true, rapide: e.tempsMs <= RAPIDE_MS },
           Date.now(),
         );
-        sons.note(noteDePosition(e.position).midi);
-        sons.note(noteDePosition(e.position).midi + 12, 'cloche', 0.35);
+        faireSonner(e.position);
         const b = grille.case(e.position);
         b.classList.add('allumee');
         b.replaceChildren(h('span', {}, nomCourt(nom)));
@@ -235,12 +255,13 @@ function allumer(racine: HTMLElement, app: App, nom: NomNote, album: () => void,
         scene.octave = null;
         conseil.textContent = '';
         if (e.reussie) {
-          scene.relier(chemin);
-          sons.accord(
-            [...jeu.cibles].map((p) => noteDePosition(p).midi).sort((a, b) => a - b),
-            'cloche',
+          scene.relier(liens(nom));
+          conseil.textContent = t(
+            'Trait plein : une octave. Pointillé : même hauteur.',
+            'Solid line: one octave. Dotted line: same pitch.',
           );
-          finMs = boucle.t + 2600;
+          sonMs = boucle.t + TRACE_MS;
+          finMs = sonMs + ordre.length * PAS_SON_MS + APRES_SON_MS;
         } else {
           for (const p of jeu.reste) {
             apprendre(progression.maitrise, 'reperer', p, { juste: false, rapide: false }, Date.now());

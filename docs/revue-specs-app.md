@@ -144,3 +144,4 @@ Langue et statistiques de visite (01/01/2027), spécification version 4.4, §7.
 |---|---|---|
 | N43 | « Fais en sorte que le site soit en anglais pour les utilisateurs non francophones » | Langue du navigateur tant que rien n'a été choisi avec le bouton FR / EN : la première des deux dans sa liste, l'anglais sinon. Le POC du bouton démarrait toujours en français |
 | N44 | « Ajoute la langue de l'interface dans les statistiques » | Événement GoatCounter `interface-fr` ou `interface-en` à l'ouverture du site |
+| N45 | Comment relier les étoiles d'une constellation ? | Proposition acceptée par l'utilisateur sur dessins, spécification version 4.5 : formes d'octave en trait plein et mêmes hauteurs en pointillé, plutôt qu'un trait du grave à l'aigu ; à la fin, les étoiles sonnent du grave à l'aigu et celle qui sonne brille plus fort |

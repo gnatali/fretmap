@@ -132,8 +132,28 @@ test('constellations : allumer Do, le retrouver dans l’album et le défi du jo
   await ouvrir(page, CIEL);
   await expect(page.getByRole('button', { name: 'Constellation de Do#, verrouillée' })).toBeDisabled();
   await page.getByRole('button', { name: 'Constellation de Do', exact: true }).click();
+  // Étoiles qui sonnent à la fin, dans l'ordre.
+  await page.evaluate(() => {
+    const sonnees: string[] = [];
+    Object.assign(window, { sonnees });
+    new MutationObserver((ms) => {
+      for (const { target } of ms) {
+        const { classList, dataset } = target as HTMLElement;
+        const cle = `${dataset.corde}-${dataset.case}`;
+        if (classList.contains('sonne') && !sonnees.includes(cle)) sonnees.push(cle);
+      }
+    }).observe(document.querySelector('.grille')!, { subtree: true, attributeFilter: ['class'] });
+  });
   await gagner(page, '.case[data-bonne]');
   await expect(page.getByRole('heading', { name: 'La constellation de Do brille' })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { sonnees: string[] }).sonnees)).toEqual([
+    '6-8',
+    '5-3',
+    '4-10',
+    '3-5',
+    '2-1',
+    '1-8',
+  ]);
   await page.getByRole('button', { name: 'Album' }).click();
   await expect(page.getByRole('img', { name: '3 étoiles sur 3' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Accueil' }).click();

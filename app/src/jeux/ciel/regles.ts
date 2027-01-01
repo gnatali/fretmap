@@ -17,20 +17,6 @@ export function etoilesDe(nom: NomNote): Position[] {
   return NUMEROS_CORDES.flatMap((corde) => casesDeLaNote(nom, corde).map((k): Position => ({ corde, case: k })));
 }
 
-/** Tracé de la constellation : de proche en proche, en partant de l'étoile la plus grave du manche. */
-export function trace(nom: NomNote): Position[] {
-  const reste = etoilesDe(nom);
-  reste.sort((a, b) => a.case - b.case || b.corde - a.corde);
-  const chemin = [reste.shift()!];
-  const distance = (a: Position, b: Position) => Math.hypot(a.case - b.case, (a.corde - b.corde) * 1.2);
-  while (reste.length > 0) {
-    const ici = chemin[chemin.length - 1]!;
-    reste.sort((a, b) => distance(ici, a) - distance(ici, b));
-    chemin.push(reste.shift()!);
-  }
-  return chemin;
-}
-
 export interface FormeOctave {
   vers: Position;
   cordes: number;
@@ -47,6 +33,33 @@ export function octaveDepuis(p: Position): FormeOctave | null {
     if (noteDePosition(vers).midi === midi) return { vers, cordes: 2, cases };
   }
   return null;
+}
+
+export interface Lien {
+  de: Position;
+  vers: Position;
+  /** Une octave d'écart (trait plein), ou exactement la même hauteur (pointillé). */
+  sorte: 'octave' | 'unisson';
+}
+/**
+ * Tracé de la constellation : les formes d'octave, et les positions de même hauteur sur deux cordes voisines. À elles
+ * deux, elles relient toutes les étoiles des 12 notes.
+ */
+export function liens(nom: NomNote): Lien[] {
+  const etoiles = etoilesDe(nom);
+  return etoiles.flatMap((de) => {
+    const octave = octaveDepuis(de);
+    const unisson = etoiles.find((e) => e.corde === de.corde - 1 && noteDePosition(e).midi === noteDePosition(de).midi);
+    return [
+      ...(octave ? [{ de, vers: octave.vers, sorte: 'octave' } as const] : []),
+      ...(unisson ? [{ de, vers: unisson, sorte: 'unisson' } as const] : []),
+    ];
+  });
+}
+
+/** Étoiles du grave à l'aigu ; à hauteur égale, de la corde grave vers la corde aiguë. */
+export function duGraveALAigu(nom: NomNote): Position[] {
+  return etoilesDe(nom).sort((a, b) => noteDePosition(a).midi - noteDePosition(b).midi || b.corde - a.corde);
 }
 
 export type EvenementCiel =
