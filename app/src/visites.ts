@@ -1,5 +1,5 @@
 /** Code du compte GoatCounter (`<code>.goatcounter.com`). Vide : aucun comptage. */
-export const CODE_GOATCOUNTER: string = '';
+export const CODE_GOATCOUNTER: string = 'fretmap';
 
 /** Seul site compté : ni le développement, ni les tests, ni une copie du dépôt publiée ailleurs. */
 const HOTE = 'gnatali.github.io';
