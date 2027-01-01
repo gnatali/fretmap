@@ -94,3 +94,14 @@ test('en anglais, un combat de boss est traduit', async ({ page }) => {
   await expect(page.locator('.case[data-bonne]')).toHaveCount(1);
   expect(await page.locator('.commande').innerText()).not.toMatch(FRANCAIS);
 });
+
+test.describe('navigateur en espagnol', () => {
+  test.use({ locale: 'es-ES' });
+  test('le site s’ouvre en anglais, et le français choisi est gardé', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.getByRole('button', { name: 'Français' }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  });
+});

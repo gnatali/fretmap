@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: 'http://localhost:4173',
+    // Sans cela, Chromium se présente en anglais, et le site aussi.
+    locale: 'fr-FR',
     permissions: ['microphone'],
     launchOptions: {
       ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),

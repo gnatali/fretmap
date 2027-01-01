@@ -137,3 +137,10 @@ Demande de l'utilisateur : un apprentissage plus ludique et plus prenant. Trois 
 | N40 | Quelles réponses comptent dans les statistiques du mode 1 ? | Choix de rédaction, à valider : celles du duel seulement, même exercice que « Notes qui tombent » (nom → case). La course et les constellations ont leur mémoire et le journal |
 | N41 | « Ajoute l'installation du site sur le téléphone » | Site installable depuis Chrome (manifeste, icônes, bouton sur l'accueil et dans les réglages), spécification version 4.1, §7. Choix de rédaction, à valider : l'application s'ouvre aussi sans réseau, sans les POC ; service worker écrit à la main, sans dépendance |
 | N42 | « Je voudrais que la page d'accueil du site soit la nouvelle page du mode 1 » ; l'ancien accueil et l'ancien mode 1 sur une autre page, documentée uniquement dans le README, gardée pour l'historique et les tests | Fait après un POC validé par l'utilisateur, spécification version 4.2. Disposition validée avec le POC : mode 2 et accordeur sous les jeux, statistiques sous la carte « Ton manche », réglages en haut à droite. « Notes qui tombent » quitte la page des jeux (remplace N39) |
+
+Langue et statistiques de visite (01/01/2027), spécification version 4.4, §7.
+
+| # | Question | Décision |
+|---|---|---|
+| N43 | « Fais en sorte que le site soit en anglais pour les utilisateurs non francophones » | Langue du navigateur tant que rien n'a été choisi avec le bouton FR / EN : la première des deux dans sa liste, l'anglais sinon. Le POC du bouton démarrait toujours en français |
+| N44 | « Ajoute la langue de l'interface dans les statistiques » | Événement GoatCounter `interface-fr` ou `interface-en` à l'ouverture du site |

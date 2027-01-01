@@ -4,6 +4,12 @@ export type Langue = 'fr' | 'en';
 /** Nom de chaque langue dans sa propre langue. */
 export const LANGUES: Readonly<Record<Langue, string>> = { fr: 'Français', en: 'English' };
 
+/** Première langue du navigateur que le site parle ; l'anglais s'il n'en parle aucune. */
+export function langueDuNavigateur(preferees: readonly string[] = navigator.languages): Langue {
+  const connues = preferees.map((l) => l.toLowerCase().split('-')[0]);
+  return connues.find((l): l is Langue => l === 'fr' || l === 'en') ?? 'en';
+}
+
 let langue: Langue = 'fr';
 export const langueCourante = (): Langue => langue;
 export function definirLangue(l: Langue): void {

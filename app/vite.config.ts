@@ -11,6 +11,7 @@ export default defineConfig({
   plugins: [svelte(), svelteTesting(), horsLigne()],
   test: {
     include: ['tests/unit/**/*.test.ts'],
+    setupFiles: ['tests/unit/navigateur-francais.ts'],
     // Modules purs : node. Les tests de composants passent en jsdom par un commentaire en tête de fichier.
     environment: 'node',
   },

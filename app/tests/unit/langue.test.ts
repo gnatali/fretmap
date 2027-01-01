@@ -1,15 +1,18 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/App.svelte';
 import { NOMS_ANGLAIS } from '../../src/jeux/duel/noms';
 import { COMBATS, MONDES } from '../../src/jeux/duel/regles';
-import { definirLangue } from '../../src/langue';
+import { definirLangue, langueDuNavigateur } from '../../src/langue';
 import { nomAffiche, nomSurDeuxLignes } from '../../src/music/notation';
 import { CLE_LANGUE, CLE_STOCKAGE } from '../../src/progression/stockage';
 import { stockageMemoire } from './memoire';
 
-afterEach(() => definirLangue('fr'));
+afterEach(() => {
+  definirLangue('fr');
+  vi.restoreAllMocks();
+});
 
 describe('choix de la langue', () => {
   it('le bouton de l’accueil traduit la page, les autres écrans, et le choix est gardé', async () => {
@@ -41,8 +44,25 @@ describe('choix de la langue', () => {
     expect(document.documentElement.lang).toBe('fr');
   });
 
-  it('une langue inconnue dans le stockage donne le français', async () => {
+  it('une langue inconnue dans le stockage donne celle du navigateur', async () => {
     render(App, { stockage: stockageMemoire({ [CLE_LANGUE]: 'de' }) });
+    expect(await screen.findByRole('button', { name: /Les Gardiens du manche/ })).toBeTruthy();
+  });
+
+  it('langue du navigateur : la première des deux que le site parle, l’anglais sinon', () => {
+    expect(langueDuNavigateur(['fr-CA', 'en'])).toBe('fr');
+    expect(langueDuNavigateur(['de-CH', 'fr-CH', 'en'])).toBe('fr');
+    expect(langueDuNavigateur(['en-US', 'fr'])).toBe('en');
+    expect(langueDuNavigateur(['es-ES'])).toBe('en');
+    expect(langueDuNavigateur([])).toBe('en');
+  });
+
+  it('navigateur non francophone : anglais à la première visite, mais le français choisi est gardé', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['es-ES']);
+    const { unmount } = render(App, { stockage: stockageMemoire() });
+    expect(await screen.findByRole('button', { name: /Guardians of the Fretboard/ })).toBeTruthy();
+    unmount();
+    render(App, { stockage: stockageMemoire({ [CLE_LANGUE]: 'fr' }) });
     expect(await screen.findByRole('button', { name: /Les Gardiens du manche/ })).toBeTruthy();
   });
 

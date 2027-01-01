@@ -8,7 +8,7 @@ import {
   type Difficulte,
 } from '../jeu/niveauxDifficulte';
 import { lireProgressionJeux } from '../jeux/commun/progression';
-import type { Langue } from '../langue';
+import { langueDuNavigateur, type Langue } from '../langue';
 import { estCase, estNumeroCorde, type Position } from '../music/manche';
 import { NOTATIONS } from '../music/notation';
 import { bornerA4 } from '../music/notes';
@@ -251,13 +251,15 @@ export function nomFichierExport(date: Date): string {
   return `fretmap-progression-${jour}.json`;
 }
 
-/** Français tant que l'anglais n'a pas été choisi. */
+/** Langue choisie avec le bouton de l'accueil ; celle du navigateur tant que rien n'a été choisi. */
 export function chargerLangue(stockage: Stockage | null): Langue {
   try {
-    return stockage?.getItem(CLE_LANGUE) === 'en' ? 'en' : 'fr';
+    const choisie = stockage?.getItem(CLE_LANGUE);
+    if (choisie === 'fr' || choisie === 'en') return choisie;
   } catch {
-    return 'fr';
+    // Stockage bloqué : comme si rien n'avait été choisi.
   }
+  return langueDuNavigateur();
 }
 /** Sans stockage, la langue choisie tient jusqu'à la fermeture de la page. */
 export function sauverLangue(stockage: Stockage | null, langue: Langue): void {

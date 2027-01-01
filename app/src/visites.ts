@@ -1,3 +1,12 @@
+import { LANGUES, langueCourante } from './langue';
+
+declare global {
+  interface Window {
+    /** Posé par le script de GoatCounter. */
+    goatcounter?: { count(visite: { path: string; title: string; event: boolean }): void };
+  }
+}
+
 /** Code du compte GoatCounter (`<code>.goatcounter.com`). Vide : aucun comptage. */
 export const CODE_GOATCOUNTER: string = 'fretmap';
 
@@ -14,5 +23,10 @@ export function compterVisites(code = CODE_GOATCOUNTER, hote = location.hostname
   script.src = 'https://gc.zgo.at/count.v5.js';
   script.crossOrigin = 'anonymous';
   script.integrity = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
+  // Le script compte la page dès qu'il se charge ; la langue de l'interface s'y ajoute comme un événement.
+  script.addEventListener('load', () => {
+    const langue = langueCourante();
+    window.goatcounter?.count({ path: `interface-${langue}`, title: `Interface : ${LANGUES[langue]}`, event: true });
+  });
   document.head.append(script);
 }
