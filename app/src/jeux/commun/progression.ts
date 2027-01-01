@@ -1,5 +1,6 @@
 // Progression du joueur dans les trois jeux : points, série de jours, défi du jour, étoiles et records. Enregistrée
 // avec la progression de l'application (progression/modele.ts, champ `jeux`), donc dans son export et son import.
+import { t } from '../../langue';
 import { NOMS_NOTES, type NomNote } from '../../music/notes';
 import { BOITE_MAX, type Maitrise } from './maitrise';
 
@@ -73,13 +74,22 @@ export function serieEnCours(p: ProgressionJeux, date: Date): number {
   return p.serie.dernier && ecartJours(p.serie.dernier, jourDe(date)) <= 2 ? p.serie.jours : 0;
 }
 
-const RANGS = ['Gratteur du dimanche', 'Apprenti', 'Rythmique', 'Soliste', 'Virtuose', 'Légende du manche'] as const;
+const RANGS = [
+  ['Gratteur du dimanche', 'Sunday strummer'],
+  ['Apprenti', 'Apprentice'],
+  ['Rythmique', 'Rhythm player'],
+  ['Soliste', 'Soloist'],
+  ['Virtuose', 'Virtuoso'],
+  ['Légende du manche', 'Fretboard legend'],
+] as const;
 /** Rang du joueur : 0, 500, 2000, 4500, 8000 et 12500 points. */
 export function rangDe(points: number): { nom: string; suivant: number | null; part: number } {
   const n = Math.min(RANGS.length - 1, Math.floor(Math.sqrt(points / 500)));
   const seuil = (k: number) => 500 * k * k;
-  if (n === RANGS.length - 1) return { nom: RANGS[n]!, suivant: null, part: 1 };
-  return { nom: RANGS[n]!, suivant: seuil(n + 1), part: (points - seuil(n)) / (seuil(n + 1) - seuil(n)) };
+  const [francais, anglais] = RANGS[n]!;
+  const nom = t(francais, anglais);
+  if (n === RANGS.length - 1) return { nom, suivant: null, part: 1 };
+  return { nom, suivant: seuil(n + 1), part: (points - seuil(n)) / (seuil(n + 1) - seuil(n)) };
 }
 
 type Brut = Record<string, unknown>;

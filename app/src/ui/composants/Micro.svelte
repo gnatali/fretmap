@@ -48,7 +48,7 @@
   {:else}
     <button type="button" class="secondaire" onclick={() => void ecoute.arreter()}>{TEXTES.micro.couper}</button>
   {/if}
-  {#if ecoute.erreur}<p class="alerte" role="alert">{ecoute.erreur}</p>{/if}
+  {#if ecoute.erreur}<p class="alerte" role="alert">{TEXTES.micro.erreur(ecoute.erreur)}</p>{/if}
   {#if ecoute.traitementsActifs.length > 0}
     <p class="alerte">
       {TEXTES.micro.traitements(ecoute.traitementsActifs.map((t) => TEXTES.micro.nomsTraitements[t]))}

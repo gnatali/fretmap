@@ -1,6 +1,7 @@
 // Manche tactile en boutons, dans le même sens que l'application : cordes en colonnes, corde 6 à gauche, cases de
 // haut en bas. Sert au duel et aux constellations ; l'apparence vient de la feuille de style de chaque jeu.
 import { MARQUEURS, NUMEROS_CORDES, type Position } from '../../music/manche';
+import { t } from '../../langue';
 import { h } from './ui';
 
 export interface Grille {
@@ -12,7 +13,7 @@ export interface Grille {
 }
 
 export function creerGrille(caseMin: number, caseMax: number, onToucher: (p: Position) => void): Grille {
-  const el = h('div', { class: 'grille', role: 'group', 'aria-label': 'Manche' });
+  const el = h('div', { class: 'grille', role: 'group', 'aria-label': t('Manche', 'Fretboard') });
   el.style.setProperty('--rangees', String(caseMax - caseMin + 1));
   const cases = new Map<string, HTMLButtonElement>();
   const tetes = new Map<number, HTMLElement>();
@@ -31,7 +32,10 @@ export function creerGrille(caseMin: number, caseMax: number, onToucher: (p: Pos
         class: `case${k === 0 ? ' vide' : ''}`,
         'data-corde': corde,
         'data-case': k,
-        'aria-label': k === 0 ? `Corde ${corde} à vide` : `Corde ${corde}, case ${k}`,
+        'aria-label':
+          k === 0
+            ? t(`Corde ${corde} à vide`, `String ${corde}, open`)
+            : t(`Corde ${corde}, case ${k}`, `String ${corde}, fret ${k}`),
       });
       // Au doigt, dès l'appui (la rapidité compte) ; au clavier, par le clic sans pointeur.
       b.addEventListener('pointerdown', () => onToucher(position));

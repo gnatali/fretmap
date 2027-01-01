@@ -28,7 +28,7 @@
   <p class="niveau">{TEXTES.niveauxAtteints(niveaux[1], TEXTES.difficultes[difficulteMode1], niveaux[2])}</p>
 </header>
 
-<nav aria-label="Écrans">
+<nav aria-label={TEXTES.ecrans}>
   <ul>
     {#each entrees as destination (destination)}
       <li>

@@ -11,9 +11,18 @@ import { ajouterPartieJeux, chargerJournalJeux, type PartieJeu } from './jeux/co
 import type { ProgressionJeux } from './jeux/commun/progression';
 import type { PartieJournal } from './jeu/journal';
 import { ajouterPartie, chargerJournal } from './jeu/stockage';
+import type { Langue } from './langue';
 import { avancerNiveau } from './progression/niveaux';
 import { enregistrerReponse, type Reponse } from './progression/statistiques';
-import { charger, sauver, stockageLocal, type EtatChargement, type Stockage } from './progression/stockage';
+import {
+  charger,
+  chargerLangue,
+  sauver,
+  sauverLangue,
+  stockageLocal,
+  type EtatChargement,
+  type Stockage,
+} from './progression/stockage';
 
 export class EtatApp {
   progression: Progression = $state()!;
@@ -21,10 +30,14 @@ export class EtatApp {
   /** Dernière sauvegarde réussie ; false si le stockage est plein ou indisponible. */
   sauvegardeOk = $state(true);
 
+  /** Langue de l'interface, propre à l'appareil : gardée à part de la progression, donc hors de son export. */
+  langue: Langue;
+
   constructor(private readonly stockage: Stockage | null = stockageLocal()) {
     const lu = charger(stockage);
     this.progression = lu.progression;
     this.chargement = lu.etat;
+    this.langue = chargerLangue(stockage);
   }
 
   /**
@@ -83,6 +96,11 @@ export class EtatApp {
   recommencerJeu(): void {
     const jeu = this.progression.jeu;
     this.sauverJeu({ ...jeu, niveaux: { ...jeu.niveaux, [jeu.difficulte]: niveauJeuInitial() } });
+  }
+
+  definirLangue(langue: Langue): void {
+    this.langue = langue;
+    sauverLangue(this.stockage, langue);
   }
 
   definirReglage<C extends keyof Reglages>(cle: C, valeur: Reglages[C]): void {

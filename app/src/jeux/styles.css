@@ -178,7 +178,8 @@
       linear-gradient(#43201a, #2a1210 60%, #1b0c0b);
   }
   .accueil h1 {
-    font-size: 34px;
+    /* 30 px à 360 px de large, à côté de la langue, du son et des réglages. */
+    font-size: min(34px, 8.3vw);
     letter-spacing: -0.03em;
   }
   .joueur {
@@ -288,12 +289,34 @@
     width: 18px;
     height: 18px;
   }
-  .titre-site {
-    flex: 1;
-  }
-  .titre-site p {
+  .devise {
     font-size: 14px;
     color: #dcc6a4;
+  }
+  .accueil .barre {
+    gap: 8px;
+  }
+  /* Langue : les deux choix dans une pastille, la courante en nacre. */
+  .langues {
+    display: flex;
+    flex: none;
+    border-radius: 22px;
+    background: rgb(0 0 0 / 0.35);
+  }
+  .langues button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 4px solid transparent;
+    border-radius: 50%;
+    background: none;
+    background-clip: padding-box;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .langues [aria-pressed='true'] {
+    background-color: #f7ecd6;
+    color: #2a1210;
   }
   .guitare {
     margin-top: 30px;
